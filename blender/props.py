@@ -36,11 +36,22 @@ def build_campfire():
         P.append(st)
     ash = rcyl('ash', 0.95, 0.08, 'tire', bevel=0.03, seg=32)
     P.append(ash)
+    # 장작: 밑동은 바깥, 끝은 가운데로 모이는 원뿔 모양
     for i in range(5):
         a = i / 5 * 2 * math.pi + 0.3
-        P.append(log(f'log{i}', 0.14, 1.15, loc=(0.62 * math.cos(a), 0.62 * math.sin(a), 0.08), rot=(0, -0.72, a + math.pi), seed=i))
-    for i in range(4):
-        P.append(ball(f'ember{i}', 0.09, mat('ember', emit=1.0), seg=10, loc=(0.4 * math.cos(i * 1.7), 0.4 * math.sin(i * 1.7), 0.12), scale=(1, 1, 0.6)))
+        P.append(log(f'log{i}', 0.14, 1.2, loc=(0.82 * math.cos(a), 0.82 * math.sin(a), 0.1), rot=(0, -0.62, a), seed=i))
+    # 가운데를 채우는 숯 더미와 그 사이의 불씨
+    for i in range(9):
+        a = i * 2.4
+        d = 0.12 + 0.07 * (i % 5)
+        r = rnd.uniform(0.14, 0.2)
+        c = ico(f'coal{i}', r, 'black' if i % 3 else 'tire', sub=2, loc=(d * math.cos(a), d * math.sin(a), 0.14 + 0.05 * (i % 3)), scale=(1, rnd.uniform(0.8, 1.1), 0.75), rot=(0, 0, a))
+        clay(c, sub=0, amt=0.05, size=0.2, seed=20 + i)
+        P.append(c)
+    for i in range(7):
+        a = i * 2.4 + 1.2
+        d = 0.1 + 0.08 * (i % 4)
+        P.append(ball(f'ember{i}', 0.085, mat('ember' if i % 2 else 'flame', emit=1.0), seg=10, loc=(d * math.cos(a), d * math.sin(a), 0.27 + 0.04 * (i % 3)), scale=(1, 1, 0.7)))
     em = [p for p in P if p.name.startswith('ember')]
     rest = [p for p in P if not p.name.startswith('ember')]
     join(rest, 'campfire')
