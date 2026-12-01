@@ -1,0 +1,45 @@
+import * as THREE from 'three';
+import { createStage } from './stage.js';
+import { loadAssets } from './assets.js';
+import { buildWorld } from './world.js';
+import { buildSpots, setupHover } from './spots.js';
+import { setupDayNight } from './dayNight.js';
+import { createGirl } from './girl.js';
+import { createFlag } from './flag.js';
+
+const { renderer, scene, camera, controls, lights } = createStage();
+const A = await loadAssets();
+
+// 섬 전체를 한 그룹에 담아 둥둥 띄운다
+const world = new THREE.Group();
+scene.add(world);
+const camp = buildWorld(world, A);
+const spots = buildSpots(world, A);
+const flag = await createFlag(world, { x: -4.7, z: 2.2, ry: 0.3, lean: -0.2 });   // 빈 의자 옆
+camp.obstacles.push({ x: -4.7, z: 2.2, r: 0.5 });
+const girl = createGirl(world, A.girl, { camera, obstacles: [...camp.obstacles, ...spots.map(s => ({ x: s.pos.x, z: s.pos.y, r: 2.1 }))] });
+const dayNight = setupDayNight({ scene, renderer, lights, mobile: A.mobile });
+
+spots.push({
+  root: camp.hangingLantern, hit: camp.lanternHit, anchor: camp.hangingLantern, tipY: 0.6, pos: new THREE.Vector2(7.1, 2.4),
+  label: () => (dayNight.night > 0.5 ? '랜턴 끄기' : '랜턴 켜기'),
+  onClick: () => dayNight.toggle(),
+});
+document.getElementById('toggle').addEventListener('click', () => dayNight.toggle());
+const updateHover = setupHover({ renderer, camera, spots, tip: document.getElementById('tip'), walker: girl });
+document.getElementById('loading').classList.add('done');
+
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  world.position.y = Math.sin(t * 0.7) * 0.3;
+  world.rotation.z = Math.sin(t * 0.5) * 0.006;
+  dayNight.update(dt, t);
+  camp.update(t, dayNight.night);
+  girl.update(dt, t, dayNight.night);
+  flag.update(t);
+  updateHover(dt, t);
+  controls.update();
+  renderer.render(scene, camera);
+});
+window.__camp = { dayNight, camera, controls, spots, girl };

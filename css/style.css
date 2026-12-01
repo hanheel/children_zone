@@ -1,0 +1,23 @@
+html, body { margin: 0; height: 100%; overflow: hidden; background: #a9dcf5; font-family: 'Jua', sans-serif; }
+canvas { display: block; }
+#loading { position: fixed; inset: 0; display: grid; place-items: center; color: #fff; font-size: 22px; letter-spacing: 1px; pointer-events: none; transition: opacity .5s; }
+#loading.done { opacity: 0; }
+#tip {
+  position: fixed; left: 0; top: 0; padding: 8px 16px 9px; border-radius: 999px;
+  background: #fffaf0; color: #3a2f2c; font-size: 18px; box-shadow: 0 4px 0 rgba(0, 0, 0, .14);
+  transform: translate(-50%, -100%) scale(.6); opacity: 0; pointer-events: none;
+  transition: opacity .18s, transform .18s cubic-bezier(.3, 1.6, .5, 1); white-space: nowrap;
+}
+#tip.on { opacity: 1; transform: translate(-50%, -100%) scale(1); }
+#toggle {
+  position: fixed; right: 22px; top: 22px; width: 52px; height: 52px; border: 0; border-radius: 50%;
+  background: #fffaf0; box-shadow: 0 4px 0 rgba(0, 0, 0, .14); cursor: pointer; font-size: 24px; line-height: 52px; padding: 0;
+}
+#toggle::before { content: '🌙'; }
+body.night #toggle::before { content: '☀️'; }
+body.night #toggle { background: #2b2a3a; }
+#hint { position: fixed; left: 22px; bottom: 20px; display: flex; gap: 18px; color: rgba(60, 60, 60, .75); font: 500 13px/1 -apple-system, 'Apple SD Gothic Neo', 'Pretendard', sans-serif; pointer-events: none; }
+#hint span { display: flex; align-items: center; gap: 6px; }
+#hint kbd { padding: 5px 8px; border: 1px solid rgba(0, 0, 0, .16); border-radius: 6px; background: rgba(255, 255, 255, .55); color: rgba(40, 40, 40, .85); font: 600 12px/1 -apple-system, 'SF Pro Text', sans-serif; }
+body.night #hint { color: rgba(255, 255, 255, .6); }
+body.night #hint kbd { border-color: rgba(255, 255, 255, .22); background: rgba(255, 255, 255, .08); color: rgba(255, 255, 255, .85); }
