@@ -39,7 +39,7 @@ def build_campfire():
     # 장작: 밑동은 바깥, 끝은 가운데로 모이는 원뿔 모양
     for i in range(5):
         a = i / 5 * 2 * math.pi + 0.3
-        P.append(log(f'log{i}', 0.14, 1.2, loc=(0.82 * math.cos(a), 0.82 * math.sin(a), 0.1), rot=(0, -0.62, a), seed=i))
+        P.append(log(f'log{i}', 0.14, 1.2, loc=(0.82 * math.cos(a), 0.82 * math.sin(a), 0.1), rot=(0, -0.85, a), seed=i))
     # 가운데를 채우는 숯 더미와 그 사이의 불씨
     for i in range(9):
         a = i * 2.4
@@ -56,14 +56,15 @@ def build_campfire():
     rest = [p for p in P if not p.name.startswith('ember')]
     join(rest, 'campfire')
     join(em, 'embers')
-    f0 = flame_shape('flame0', 0.42, 1.25, 'flame')
-    f0.location = (0, 0, 0.35)
-    f1 = flame_shape('flame1', 0.3, 0.85, 'ember')
-    f1.location = (-0.24, 0.12, 0.3)
-    f2 = flame_shape('flame2', 0.26, 0.7, 'flame')
-    f2.location = (0.26, -0.1, 0.3)
-    f3 = flame_shape('flame3', 0.22, 0.72, 'flameCore')
-    f3.location = (0.0, -0.04, 0.42)
+    # 불꽃은 장작 끝보다 높이 솟는다
+    f0 = flame_shape('flame0', 0.52, 2.1, 'flame')
+    f0.location = (0, 0, 0.5)
+    f1 = flame_shape('flame1', 0.36, 1.45, 'ember')
+    f1.location = (-0.27, 0.14, 0.5)
+    f2 = flame_shape('flame2', 0.32, 1.25, 'flame')
+    f2.location = (0.29, -0.12, 0.5)
+    f3 = flame_shape('flame3', 0.27, 1.3, 'flameCore')
+    f3.location = (0.0, -0.05, 0.62)
     export('campfire')
     render('campfire', cam=(4, -5, 3.6), look=(0, 0, 0.6))
 
