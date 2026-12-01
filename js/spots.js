@@ -94,7 +94,7 @@ function cameraSpot(root) {
 
 export function buildSpots(world, A) {
   // V자: 가운데가 가장 앞, 양옆은 뒤로
-  const defs = [[A.stump_lp, lpSpot, -4.9, 6.6, 0.3], [A.stump_film, filmSpot, 0.8, 10.4, -0.25], [A.stump_camera, cameraSpot, 6.5, 6.6, -0.4]];
+  const defs = [[A.stump_lp, lpSpot, -4.9, 6.6, 0.3], [A.stump_film, filmSpot, -0.4, 10.4, -0.25], [A.stump_camera, cameraSpot, 6.5, 6.6, -0.4]];
   return defs.map(([scene, make, x, z, ry]) => {
     scene.position.set(x, 0, z);
     scene.rotation.y = ry;
@@ -111,7 +111,7 @@ export function buildSpots(world, A) {
 }
 
 /** 마우스가 올라간 대상을 찾아 활성화하고 이름표를 띄운다 */
-export function setupHover({ renderer, camera, spots, tip, walker }) {
+export function setupHover({ renderer, camera, spots, tip, walker, onMiss }) {
   const ray = new THREE.Raycaster();
   const mouse = new THREE.Vector2(9, 9);
   const v = new THREE.Vector3();
@@ -124,7 +124,9 @@ export function setupHover({ renderer, camera, spots, tip, walker }) {
   let downAt = [0, 0];
   el.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
   el.addEventListener('pointerup', e => {
-    if (active && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) < 6) active.onClick();
+    if (Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) >= 6) return;   // 드래그는 클릭이 아니다
+    if (active) active.onClick();
+    else onMiss?.();
   });
   return (dt, t) => {
     ray.setFromCamera(mouse, camera);
@@ -139,8 +141,8 @@ export function setupHover({ renderer, camera, spots, tip, walker }) {
     spots.forEach(s => s.update?.(t, dt, s === active || s === near));
     el.style.cursor = active ? 'pointer' : 'grab';
     const shown = active ?? near;              // 마우스가 우선, 없으면 캐릭터가 다가간 대상
-    tip.classList.toggle('on', !!shown);
-    if (shown) {
+    tip.classList.toggle('on', !!shown?.label);
+    if (shown?.label) {
       shown.anchor.getWorldPosition(v);
       v.y += shown.tipY;
       v.project(camera);

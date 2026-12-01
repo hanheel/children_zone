@@ -14,6 +14,9 @@ export function createGirl(world, model, { camera, obstacles }) {
   const armR = part('gArmR'), armL = part('gArmL'), legR = part('gLegR'), legL = part('gLegL');
   [armR, armL, legR, legL, head].forEach(o => o.rotation.set(0, 0, 0));
   const bodyY = body.position.y, headY = head.position.y;
+  const hit = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 2.9, 12), new THREE.MeshBasicMaterial({ visible: false }));
+  hit.position.y = 1.45;
+  root.add(hit);
 
   const pos = new THREE.Vector2(1.6, 6.2);
   const down = new Set();
@@ -29,7 +32,7 @@ export function createGirl(world, model, { camera, obstacles }) {
   let facing = 0.3, walk = 0, phase = 0;
 
   return {
-    pos,
+    pos, hit, head,
     update(dt, t, night = 0) {
       aura.material.opacity = night * 0.3;
       aura.position.set(pos.x, 0.2, pos.y);

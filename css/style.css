@@ -21,3 +21,19 @@ body.night #toggle { background: #2b2a3a; }
 #hint kbd { padding: 5px 8px; border: 1px solid rgba(0, 0, 0, .16); border-radius: 6px; background: rgba(255, 255, 255, .55); color: rgba(40, 40, 40, .85); font: 600 12px/1 -apple-system, 'SF Pro Text', sans-serif; }
 body.night #hint { color: rgba(255, 255, 255, .6); }
 body.night #hint kbd { border-color: rgba(255, 255, 255, .22); background: rgba(255, 255, 255, .08); color: rgba(255, 255, 255, .85); }
+#bubble {
+  position: fixed; left: 0; top: 0; display: flex; gap: 8px; padding: 10px 12px; border-radius: 22px;
+  background: #fffaf0; box-shadow: 0 5px 0 rgba(0, 0, 0, .14);
+  transform: translate(-50%, -100%) scale(.2); transform-origin: 50% 120%; opacity: 0; pointer-events: none;
+  transition: opacity .15s, transform .25s cubic-bezier(.3, 1.7, .5, 1);
+}
+#bubble::after { content: ''; position: absolute; left: 50%; bottom: -9px; width: 18px; height: 18px; margin-left: -9px; border-radius: 4px; background: #fffaf0; transform: rotate(45deg); box-shadow: 4px 4px 0 rgba(0, 0, 0, .14); }
+#bubble.on { opacity: 1; pointer-events: auto; transform: translate(-50%, -100%) scale(1); }
+#bubble a {
+  position: relative; z-index: 1; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--c); color: #fff; font: 20px/1 'Jua', sans-serif; text-decoration: none;
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .14); transform: scale(0); transition: transform .15s;
+}
+#bubble.on a { animation: pop .32s cubic-bezier(.3, 1.8, .5, 1) calc(var(--i) * 45ms + 90ms) forwards; }
+#bubble.on a:hover { transform: scale(1.15) translateY(-3px); animation: none; }
+@keyframes pop { to { transform: scale(1); } }

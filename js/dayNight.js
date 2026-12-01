@@ -23,18 +23,18 @@ export function setupDayNight({ scene, renderer, lights, mobile }) {
     scene.add(holder);
     items.push({ holder, obj, night, baseY: y + STRING, phase: items.length * 1.7, delay: (items.length % 5) * 0.06 });
   }
-  hang('sun', { x: 11, y: 10.5, z: -3, s: 1.9, top: 1.5 });
+  hang('sun', { x: 11, y: 13, z: -3, s: 1.9, top: 1.5 });
   hang('cloudA', { x: -11, y: 10.5, z: -5, s: 1.8 });
   hang('cloudB', { x: 2, y: 14, z: -9, s: 1.6 });
   hang('cloudA', { x: 14.5, y: 5.5, z: 4, s: 1.2, ry: 0.9 });
   hang('cloudB', { x: -14.5, y: 4.5, z: 3, s: 1.3 });
   hang('cloudB', { x: -5, y: 15, z: -2, s: 1.1 });
-  hang('moon', { x: 11, y: 10.5, z: -3, s: 2.1, night: true, top: 0.9 });
+  hang('moon', { x: 11, y: 13, z: -3, s: 2.1, night: true, top: 0.9 });
   [[-11, 11, -5, 1.1], [-4, 15, -7, 0.8], [3, 13.5, -9, 0.9], [15, 6.5, 3, 0.8], [-14.5, 5.5, 3, 0.9], [6, 15.5, -3, 0.7], [-8, 7.5, -9, 0.7], [15.5, 12.5, -5, 0.8]]
     .forEach(([x, y, z, s], i) => hang(i % 2 ? 'starB' : 'starA', { x, y, z, s: s * 1.5, night: true, top: 0.4, ry: 0.5 }));
 
   const moonLight = new THREE.PointLight(0xfff0b8, 0, 60, 1.4);
-  moonLight.position.set(10, 10, -1);
+  moonLight.position.set(10, 13, -1);
   scene.add(moonLight);
 
   const media = matchMedia('(prefers-color-scheme: dark)');

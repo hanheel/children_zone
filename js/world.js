@@ -32,6 +32,9 @@ export function buildWorld(world, A) {
   const boy = put(world, A.boy, 4.3, 1.0, -0.75, 1.2);
   const boyHead = boy.getObjectByName('bHead'), strum = boy.getObjectByName('bStrum');
   const headRot = boyHead.rotation.clone(), strumRot = strum.rotation.clone();
+  const boyHit = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 2.7, 12), new THREE.MeshBasicMaterial({ visible: false }));
+  boyHit.position.y = 1.35;
+  boy.add(boyHit);
   put(world, G('backpack'), 6.1, -0.4, -0.5, 1.3);
   put(world, G('chairB'), -2.9, 1.2, 0.15, 1.2);
   put(world, G('table'), 5.0, -3.0, -0.25, 1.15);
@@ -105,6 +108,7 @@ export function buildWorld(world, A) {
 
   return {
     obstacles,
+    boy: { hit: boyHit, head: boyHead, pos: new THREE.Vector2(4.3, 1.0) },
     hangingLantern: swing,
     lanternHit,
     update(t, night) {

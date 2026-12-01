@@ -6,6 +6,7 @@ import { buildSpots, setupHover } from './spots.js';
 import { setupDayNight } from './dayNight.js';
 import { createGirl } from './girl.js';
 import { createFlag } from './flag.js';
+import { createBubble } from './bubble.js';
 
 const { renderer, scene, camera, controls, lights } = createStage();
 const A = await loadAssets();
@@ -25,8 +26,14 @@ spots.push({
   label: () => (dayNight.night > 0.5 ? '랜턴 끄기' : '랜턴 켜기'),
   onClick: () => dayNight.toggle(),
 });
+// 두 아이를 누르면 머리 위에 음악 서비스 말풍선이 뜬다
+const bubble = createBubble(camera);
+spots.push(
+  { hit: camp.boy.hit, anchor: camp.boy.head, pos: camp.boy.pos, onClick: () => bubble.toggle(camp.boy.head, 1.75) },
+  { hit: girl.hit, anchor: girl.head, onClick: () => bubble.toggle(girl.head, 1.65) },
+);
 document.getElementById('toggle').addEventListener('click', () => dayNight.toggle());
-const updateHover = setupHover({ renderer, camera, spots, tip: document.getElementById('tip'), walker: girl });
+const updateHover = setupHover({ renderer, camera, spots, tip: document.getElementById('tip'), walker: girl, onMiss: bubble.close });
 document.getElementById('loading').classList.add('done');
 
 const clock = new THREE.Clock();
@@ -39,7 +46,8 @@ renderer.setAnimationLoop(() => {
   girl.update(dt, t, dayNight.night);
   flag.update(t);
   updateHover(dt, t);
+  bubble.update();
   controls.update();
   renderer.render(scene, camera);
 });
-window.__camp = { dayNight, camera, controls, spots, girl };
+window.__camp = { dayNight, camera, controls, spots, girl, bubble, camp };
