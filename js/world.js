@@ -23,6 +23,9 @@ export function buildWorld(world, A) {
   camper.add(flower);
   const flowerHead = flower.getObjectByName('fHead');
   const flowerRot = flowerHead.rotation.clone();
+  const flowerHit = new THREE.Mesh(new THREE.SphereGeometry(0.75, 12, 8), new THREE.MeshBasicMaterial({ visible: false }));
+  flowerHit.position.y = 0.75;
+  flower.add(flowerHit);
   // 지붕 위는 다른 불빛이 닿지 않아, 밤에 인형 앞쪽에서 약하게 비춘다
   const flowerLight = new THREE.PointLight(0xffe2b0, 0, 5.5, 1.6);
   flowerLight.position.set(1.9, 5.3, 2.4);
@@ -110,6 +113,11 @@ export function buildWorld(world, A) {
   small.forEach(([n, x, z, s], i) => put(world, N(n), x, z, i * 2.3, s));
 
   // 걸어다닐 때 부딪히는 자리
+  // 밤에 앞줄 그루터기가 묻히지 않게 앞쪽 위에서 약하게 비춘다(그림자 없음)
+  const frontLight = new THREE.PointLight(0xffdcb0, 0, 17, 1.5);
+  frontLight.position.set(0.5, 5.5, 11.5);
+  world.add(frontLight);
+
   const obstacles = [
     { x: 0.6, z: 1.4, r: 2.0 }, { x: 4.3, z: 1.0, r: 1.5 }, { x: 6.1, z: -0.4, r: 0.9 }, { x: -2.9, z: 1.2, r: 1.2 },
     { x: 5.0, z: -3.0, r: 1.5 }, { x: 7.6, z: -3.6, r: 0.9 }, { x: 8.0, z: 1.6, r: 0.6 }, { x: 10.2, z: 4.6, r: 0.6 },
@@ -120,6 +128,7 @@ export function buildWorld(world, A) {
 
   return {
     obstacles,
+    flower: { hit: flowerHit, head: flowerHead },
     boy: { hit: boyHit, head: boyHead, pos: new THREE.Vector2(4.3, 1.0) },
     // 앉을 수 있는 의자: 위치와 의자가 바라보는 방향(캐릭터 회전값)
     seats: [{ x: -2.9, z: 1.2, facing: Math.PI / 2 + 0.15, y: -0.1 }],
@@ -128,6 +137,7 @@ export function buildWorld(world, A) {
     update(t, night) {
       flowerHead.rotation.z = flowerRot.z + Math.sin(t * 1.6) * 0.1;
       flowerLight.intensity = night * 6;
+      frontLight.intensity = night * 34;
       boyHead.rotation.z = headRot.z + Math.sin(t * 2.2) * 0.07;
       boyHead.rotation.x = headRot.x + Math.sin(t * 4.4) * 0.03;
       strum.rotation.x = strumRot.x + Math.sin(t * 8.8) * 0.16;

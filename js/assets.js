@@ -86,7 +86,7 @@ export async function loadAssets() {
   const out = {};
   await Promise.all(FILES.map(async f => {
     const g = await loader.loadAsync(`models/${f}.glb`);
-    prepare(g.scene, f === 'boy' || f === 'girl' || f === 'flower' ? 0.85 : 0.5);   // 얼굴이 모자 그늘로 칙칙해지지 않게
+    prepare(g.scene, ['boy', 'girl', 'flower'].includes(f) ? 0.85 : 0.5);   // 얼굴이 모자 그늘로 칙칙해지지 않게
     out[f] = g.scene;
   }));
   return out;

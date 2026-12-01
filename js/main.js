@@ -4,6 +4,7 @@ import { loadAssets } from './assets.js';
 import { buildWorld } from './world.js';
 import { buildSpots, setupHover } from './spots.js';
 import { setupDayNight } from './dayNight.js';
+import { NOTICE } from './config.js';
 import { createGirl } from './girl.js';
 import { createFlag } from './flag.js';
 import { createBubble } from './bubble.js';
@@ -29,6 +30,9 @@ spots.push({
 });
 // 두 아이를 누르면 머리 위에 음악 서비스 말풍선이 뜬다
 const bubble = createBubble(camera);
+// 지붕 위 인형을 누르면 발매 소식 말풍선이 뜬다
+const notice = bubble.addNote(camp.flower.head, 1.35, NOTICE);
+spots.push({ hit: camp.flower.hit, anchor: camp.flower.head, onClick: notice.toggle });
 spots.push(
   { hit: camp.boy.hit, anchor: camp.boy.head, pos: camp.boy.pos, onClick: () => bubble.toggle(camp.boy.head, 1.75) },
   { hit: girl.hit, anchor: girl.head, onClick: () => bubble.toggle(girl.head, 1.65) },
@@ -39,7 +43,7 @@ if (matchMedia('(pointer: coarse)').matches) {
 }
 bubble.addHint(girl.head, 1.65);
 document.getElementById('toggle').addEventListener('click', () => dayNight.toggle());
-const updateHover = setupHover({ renderer, camera, spots, tip: document.getElementById('tip'), walker: girl, onMiss: bubble.close });
+const updateHover = setupHover({ renderer, camera, spots, tip: document.getElementById('tip'), walker: girl, onMiss: () => { bubble.close(); notice.close(); } });
 document.getElementById('loading').classList.add('done');
 
 const clock = new THREE.Clock();
@@ -56,4 +60,4 @@ renderer.setAnimationLoop(() => {
   controls.update();
   renderer.render(scene, camera);
 });
-window.__camp = { dayNight, camera, controls, spots, girl, bubble, camp };
+window.__camp = { dayNight, camera, controls, spots, girl, bubble, camp, renderer, scene };

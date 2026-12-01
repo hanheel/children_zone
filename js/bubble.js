@@ -14,7 +14,7 @@ export function createBubble(camera) {
     const img = document.createElement('img');
     img.src = m.icon;
     img.alt = m.label;
-    if (m.color) { a.style.setProperty('--c', m.color); img.className = 'glyph'; }
+    if (m.app) img.className = 'app';
     a.appendChild(img);
     a.style.setProperty('--i', i);
     el.appendChild(a);
@@ -24,7 +24,7 @@ export function createBubble(camera) {
   const v = new THREE.Vector3();
   let anchor = null, lift = 0;
   const tip = document.getElementById('tip');
-  const hints = [];                       // 눌러 보라는 작은 말풍선들
+  const hints = [], notes = [];                       // 눌러 보라는 작은 말풍선들
   const place = (node, obj, y) => {
     obj.getWorldPosition(v);
     v.y += y;
@@ -38,6 +38,16 @@ export function createBubble(camera) {
 
   return {
     close,
+    /** 누르면 켜고 끄는 글 말풍선 */
+    addNote(obj, y, text) {
+      const node = document.createElement('div');
+      node.className = 'note';
+      node.textContent = text;
+      document.body.appendChild(node);
+      const note = { node, obj, y, on: false };
+      notes.push(note);
+      return { toggle: () => { note.on = !note.on; }, close: () => { note.on = false; } };
+    },
     /** 캐릭터 머리 위에 'Click me!' 를 띄운다. 그 캐릭터를 한 번 누르면 사라진다 */
     addHint(obj, y) {
       const node = document.createElement('div');
@@ -63,6 +73,10 @@ export function createBubble(camera) {
         const show = !h.done && !anchor && !tip.classList.contains('on');
         h.node.classList.toggle('on', show);
         if (show) place(h.node, h.obj, h.y);
+      }
+      for (const n of notes) {
+        n.node.classList.toggle('on', n.on);
+        if (n.on) place(n.node, n.obj, n.y);
       }
       if (anchor) place(el, anchor, lift);
     },

@@ -22,20 +22,17 @@ body.night #toggle { background: #2b2a3a; }
 body.night #hint { color: rgba(255, 255, 255, .6); }
 body.night #hint kbd { border-color: rgba(255, 255, 255, .22); background: rgba(255, 255, 255, .08); color: rgba(255, 255, 255, .85); }
 #bubble {
-  position: fixed; left: 0; top: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: min(88vw, 360px); box-sizing: border-box; padding: 10px 12px; border-radius: 22px;
-  background: #fffaf0; box-shadow: 0 5px 0 rgba(0, 0, 0, .14);
+  position: fixed; left: 0; top: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 17px; max-width: min(88vw, 400px); box-sizing: border-box; padding: 14px 18px; border-radius: 22px;
+  background: #fff; box-shadow: 0 5px 0 rgba(0, 0, 0, .14);
   transform: translate(-50%, -100%) scale(.2); transform-origin: 50% 120%; opacity: 0; pointer-events: none;
   transition: opacity .15s, transform .25s cubic-bezier(.3, 1.7, .5, 1);
 }
-#bubble::after { content: ''; position: absolute; left: 50%; bottom: -9px; width: 18px; height: 18px; margin-left: -9px; border-radius: 4px; background: #fffaf0; transform: rotate(45deg); box-shadow: 4px 4px 0 rgba(0, 0, 0, .14); }
+#bubble::after { content: ''; position: absolute; left: 50%; bottom: -9px; width: 18px; height: 18px; margin-left: -9px; border-radius: 4px; background: #fff; transform: rotate(45deg); box-shadow: 4px 4px 0 rgba(0, 0, 0, .14); }
 #bubble.on { opacity: 1; pointer-events: auto; transform: translate(-50%, -100%) scale(1); }
-#bubble a {
-  position: relative; z-index: 1; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; display: grid; place-items: center;
-  background: var(--c, #fff); box-shadow: 0 2px 0 rgba(0, 0, 0, .12);
-  transform: scale(0); transition: scale .15s, translate .15s;
-}
-#bubble a img { width: 100%; height: 100%; object-fit: cover; display: block; }
-#bubble a img.glyph { width: 58%; height: 58%; object-fit: contain; filter: invert(1); }
+#bubble a { position: relative; z-index: 1; width: 34px; height: 34px; display: grid; place-items: center; transform: scale(0); transition: scale .15s, translate .15s; }
+/* 서비스 로고는 색·모양을 바꾸지 않고 흰 바탕 위에 그대로 올린다. 그림자나 테두리도 넣지 않는다 */
+#bubble a img { width: 100%; height: 100%; object-fit: contain; display: block; }
+#bubble a img.app { border-radius: 22%; }
 #bubble.on a { animation: pop .32s cubic-bezier(.3, 1.8, .5, 1) calc(var(--i) * 45ms + 90ms) forwards; }
 /* hover는 scale/translate 속성으로만 준다. animation을 건드리면 마우스를 뗄 때 처음부터 다시 재생된다 */
 #bubble a:hover { scale: 1.15; translate: 0 -3px; }
@@ -55,3 +52,15 @@ body.touch #tip.on { pointer-events: auto; }
 #stick { position: fixed; left: max(22px, env(safe-area-inset-left)); bottom: max(26px, env(safe-area-inset-bottom)); width: 112px; height: 112px; border-radius: 50%; background: rgba(255, 250, 240, .35); border: 2px solid rgba(255, 250, 240, .6); touch-action: none; }
 #stick div { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: #fffaf0; box-shadow: 0 3px 0 rgba(0, 0, 0, .14); }
 body.night #stick { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .25); }
+.note {
+  position: fixed; left: 0; top: 0; padding: 9px 16px 10px; border-radius: 18px; background: #fffaf0; color: #3a2f2c;
+  font: 18px/1.2 'Jua', sans-serif; white-space: nowrap; box-shadow: 0 4px 0 rgba(0, 0, 0, .14);
+  transform: translate(-50%, -100%) scale(.3); transform-origin: 50% 120%; opacity: 0; pointer-events: none;
+  transition: opacity .15s, transform .25s cubic-bezier(.3, 1.7, .5, 1);
+}
+.note::after { content: ''; position: absolute; left: 50%; bottom: -7px; width: 14px; height: 14px; margin-left: -7px; border-radius: 3px; background: #fffaf0; transform: rotate(45deg); box-shadow: 4px 4px 0 rgba(0, 0, 0, .14); }
+.note.on { opacity: 1; transform: translate(-50%, -100%) scale(1); }
+#github { position: fixed; right: 22px; bottom: 20px; width: 22px; height: 22px; opacity: .35; transition: opacity .15s; }
+#github:hover { opacity: .8; }
+#github img { width: 100%; height: 100%; display: block; }
+body.night #github img { filter: invert(1); }
