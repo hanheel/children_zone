@@ -1,4 +1,4 @@
-html, body { margin: 0; height: 100%; overflow: hidden; background: #a9dcf5; font-family: 'Jua', sans-serif; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; background: #a9dcf5; font-family: 'Jua', sans-serif; }
 canvas { display: block; }
 #loading { position: fixed; inset: 0; display: grid; place-items: center; color: #fff; font-size: 22px; letter-spacing: 1px; pointer-events: none; transition: opacity .5s; }
 #loading.done { opacity: 0; }
@@ -22,7 +22,7 @@ body.night #toggle { background: #2b2a3a; }
 body.night #hint { color: rgba(255, 255, 255, .6); }
 body.night #hint kbd { border-color: rgba(255, 255, 255, .22); background: rgba(255, 255, 255, .08); color: rgba(255, 255, 255, .85); }
 #bubble {
-  position: fixed; left: 0; top: 0; display: flex; gap: 8px; padding: 10px 12px; border-radius: 22px;
+  position: fixed; left: 0; top: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: min(88vw, 360px); box-sizing: border-box; padding: 10px 12px; border-radius: 22px;
   background: #fffaf0; box-shadow: 0 5px 0 rgba(0, 0, 0, .14);
   transform: translate(-50%, -100%) scale(.2); transform-origin: 50% 120%; opacity: 0; pointer-events: none;
   transition: opacity .15s, transform .25s cubic-bezier(.3, 1.7, .5, 1);
@@ -49,3 +49,9 @@ body.night #hint kbd { border-color: rgba(255, 255, 255, .22); background: rgba(
 .clickme::after { content: ''; position: absolute; left: 50%; bottom: -5px; width: 10px; height: 10px; margin-left: -5px; border-radius: 2px; background: #fffaf0; transform: rotate(45deg); box-shadow: 3px 3px 0 rgba(0, 0, 0, .14); }
 .clickme.on { opacity: 1; }
 @keyframes bob { 50% { translate: 0 -5px; } }
+/* 터치 기기: 키 안내 대신 조이스틱 */
+body.touch #hint { display: none; }
+body.touch #tip.on { pointer-events: auto; }
+#stick { position: fixed; left: max(22px, env(safe-area-inset-left)); bottom: max(26px, env(safe-area-inset-bottom)); width: 112px; height: 112px; border-radius: 50%; background: rgba(255, 250, 240, .35); border: 2px solid rgba(255, 250, 240, .6); touch-action: none; }
+#stick div { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: #fffaf0; box-shadow: 0 3px 0 rgba(0, 0, 0, .14); }
+body.night #stick { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .25); }

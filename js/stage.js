@@ -28,6 +28,15 @@ export function createStage() {
   controls.maxDistance = 95;
   controls.minPolarAngle = 0.75;
   controls.maxPolarAngle = 1.45;
+  // 세로로 긴 화면에서는 섬이 다 들어오도록 뒤로 물린다
+  const offset = camera.position.clone().sub(controls.target);
+  const fit = () => {
+    const k = THREE.MathUtils.clamp(1.55 / (innerWidth / innerHeight), 1, 2.6);
+    camera.position.copy(controls.target).addScaledVector(offset, k);
+    controls.maxDistance = 95 * k;
+  };
+  fit();
+  addEventListener('orientationchange', () => setTimeout(fit, 300));
   controls.minAzimuthAngle = -0.5;
   controls.maxAzimuthAngle = 1.35;
 

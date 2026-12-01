@@ -28,17 +28,20 @@ export function createGirl(world, model, { camera, obstacles, seats = [] }) {
   const aura = groundGlow(3.2, [255, 226, 170]);
   world.add(aura);
 
+  const stick = { x: 0, y: 0 };             // 터치 조이스틱 입력
   const fwd = new THREE.Vector3(), move = new THREE.Vector2();
   let facing = 0.3, walk = 0, phase = 0;
   let seat = null, lastSeat = null, sit = 0, still = 0;      // 앉을 의자, 앉은 정도(0~1), 멈춰 있던 시간
 
   return {
     pos, hit, head,
+    setStick(x, y) { stick.x = x; stick.y = y; },
     update(dt, t, night = 0) {
       aura.material.opacity = night * 0.3;
       aura.position.set(pos.x, 0.2, pos.y);
       let ix = 0, iz = 0;
       down.forEach(c => { ix += KEYS[c][0]; iz += KEYS[c][1]; });
+      if (Math.hypot(stick.x, stick.y) > 0.2) { ix += stick.x; iz += stick.y; }
       const moving = ix !== 0 || iz !== 0;
       if (moving) {
         camera.getWorldDirection(fwd);

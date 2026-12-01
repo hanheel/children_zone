@@ -23,6 +23,7 @@ export function createBubble(camera) {
 
   const v = new THREE.Vector3();
   let anchor = null, lift = 0;
+  const tip = document.getElementById('tip');
   const hints = [];                       // 눌러 보라는 작은 말풍선들
   const place = (node, obj, y) => {
     obj.getWorldPosition(v);
@@ -58,8 +59,10 @@ export function createBubble(camera) {
     },
     update() {
       for (const h of hints) {
-        h.node.classList.toggle('on', !h.done);
-        if (!h.done) place(h.node, h.obj, h.y);
+        // 아이콘 말풍선이나 그루터기 이름표가 떠 있는 동안은 겹치지 않게 숨긴다
+        const show = !h.done && !anchor && !tip.classList.contains('on');
+        h.node.classList.toggle('on', show);
+        if (show) place(h.node, h.obj, h.y);
       }
       if (anchor) place(el, anchor, lift);
     },
