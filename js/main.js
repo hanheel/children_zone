@@ -32,6 +32,8 @@ spots.push(
   { hit: camp.boy.hit, anchor: camp.boy.head, pos: camp.boy.pos, onClick: () => bubble.toggle(camp.boy.head, 1.75) },
   { hit: girl.hit, anchor: girl.head, onClick: () => bubble.toggle(girl.head, 1.65) },
 );
+bubble.addHint(camp.boy.head, 1.75);
+bubble.addHint(girl.head, 1.65);
 document.getElementById('toggle').addEventListener('click', () => dayNight.toggle());
 const updateHover = setupHover({ renderer, camera, spots, tip: document.getElementById('tip'), walker: girl, onMiss: bubble.close });
 document.getElementById('loading').classList.add('done');

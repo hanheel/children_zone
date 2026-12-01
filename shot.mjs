@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 const [out, mode = 'light', js = ''] = process.argv.slice(2);
 const bin = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const port = 9400 + Math.floor(Math.random() * 400);
-const p = spawn(bin, ['--headless=new', `--remote-debugging-port=${port}`, '--window-size=1400,820', '--use-angle=metal', '--enable-gpu', '--hide-scrollbars', `--user-data-dir=/tmp/claude-shot-${port}`, 'about:blank'], { stdio: 'ignore' });
+const p = spawn(bin, ['--headless=new', `--remote-debugging-port=${port}`, `--window-size=${process.env.SIZE ?? '1400,820'}`, '--use-angle=metal', '--enable-gpu', '--hide-scrollbars', `--user-data-dir=/tmp/claude-shot-${port}`, 'about:blank'], { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 await sleep(1500);
 const tabs = await (await fetch(`http://localhost:${port}/json`)).json();

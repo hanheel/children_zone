@@ -23,14 +23,33 @@ export function createBubble(camera) {
 
   const v = new THREE.Vector3();
   let anchor = null, lift = 0;
+  const hints = [];                       // 눌러 보라는 작은 말풍선들
+  const place = (node, obj, y) => {
+    obj.getWorldPosition(v);
+    v.y += y;
+    v.project(camera);
+    const half = node.offsetWidth / 2 + 10;
+    node.style.left = `${THREE.MathUtils.clamp((v.x * 0.5 + 0.5) * innerWidth, half, innerWidth - half)}px`;
+    node.style.top = `${Math.max(node.offsetHeight + 16, (-v.y * 0.5 + 0.5) * innerHeight)}px`;
+  };
   const close = () => { anchor = null; el.classList.remove('on'); };
   addEventListener('keydown', e => { if (e.code === 'Escape') close(); });
 
   return {
     close,
+    /** 캐릭터 머리 위에 'Click me!' 를 띄운다. 그 캐릭터를 한 번 누르면 사라진다 */
+    addHint(obj, y) {
+      const node = document.createElement('div');
+      node.className = 'clickme';
+      node.textContent = 'Click me!';
+      document.body.appendChild(node);
+      hints.push({ node, obj, y, done: false });
+    },
     /** 같은 캐릭터를 다시 누르면 닫힌다 */
     toggle(obj, y) {
       if (anchor === obj) return close();
+      const hint = hints.find(h => h.obj === obj);
+      if (hint) hint.done = true;
       anchor = obj;
       lift = y;
       el.classList.remove('on');
@@ -38,14 +57,11 @@ export function createBubble(camera) {
       el.classList.add('on');
     },
     update() {
-      if (!anchor) return;
-      anchor.getWorldPosition(v);
-      v.y += lift;
-      v.project(camera);
-      const half = el.offsetWidth / 2 + 10;
-      const x = THREE.MathUtils.clamp((v.x * 0.5 + 0.5) * innerWidth, half, innerWidth - half);
-      el.style.left = `${x}px`;
-      el.style.top = `${Math.max(el.offsetHeight + 16, (-v.y * 0.5 + 0.5) * innerHeight)}px`;
+      for (const h of hints) {
+        h.node.classList.toggle('on', !h.done);
+        if (!h.done) place(h.node, h.obj, h.y);
+      }
+      if (anchor) place(el, anchor, lift);
     },
   };
 }

@@ -40,3 +40,12 @@ body.night #hint kbd { border-color: rgba(255, 255, 255, .22); background: rgba(
 /* hover는 scale/translate 속성으로만 준다. animation을 건드리면 마우스를 뗄 때 처음부터 다시 재생된다 */
 #bubble a:hover { scale: 1.15; translate: 0 -3px; }
 @keyframes pop { to { transform: scale(1); } }
+.clickme {
+  position: fixed; left: 0; top: 0; padding: 5px 11px 6px; border-radius: 999px; background: #fffaf0; color: #3a2f2c;
+  font: 14px/1 'Jua', sans-serif; white-space: nowrap; box-shadow: 0 3px 0 rgba(0, 0, 0, .14);
+  transform: translate(-50%, -100%); opacity: 0; pointer-events: none; transition: opacity .2s;
+  animation: bob 1.4s ease-in-out infinite;
+}
+.clickme::after { content: ''; position: absolute; left: 50%; bottom: -5px; width: 10px; height: 10px; margin-left: -5px; border-radius: 2px; background: #fffaf0; transform: rotate(45deg); box-shadow: 3px 3px 0 rgba(0, 0, 0, .14); }
+.clickme.on { opacity: 1; }
+@keyframes bob { 50% { translate: 0 -5px; } }
