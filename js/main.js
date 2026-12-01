@@ -31,7 +31,7 @@ spots.push({
 // 두 아이를 누르면 머리 위에 음악 서비스 말풍선이 뜬다
 const bubble = createBubble(camera);
 // 지붕 위 인형을 누르면 발매 소식 말풍선이 뜬다
-const notice = bubble.addNote(camp.flower.head, 1.35, NOTICE);
+const notice = bubble.addNote(camp.flower.head, 1.7, NOTICE);
 spots.push({ hit: camp.flower.hit, anchor: camp.flower.head, onClick: notice.toggle });
 spots.push(
   { hit: camp.boy.hit, anchor: camp.boy.head, pos: camp.boy.pos, onClick: () => bubble.toggle(camp.boy.head, 1.75) },
