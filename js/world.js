@@ -109,6 +109,8 @@ export function buildWorld(world, A) {
   return {
     obstacles,
     boy: { hit: boyHit, head: boyHead, pos: new THREE.Vector2(4.3, 1.0) },
+    // 앉을 수 있는 의자: 위치와 의자가 바라보는 방향(캐릭터 회전값)
+    seats: [{ x: -2.9, z: 1.2, facing: Math.PI / 2 + 0.15, y: -0.1 }],
     hangingLantern: swing,
     lanternHit,
     update(t, night) {

@@ -18,7 +18,7 @@ const camp = buildWorld(world, A);
 const spots = buildSpots(world, A);
 const flag = await createFlag(world, { x: -4.7, z: 2.2, ry: 0.3, lean: -0.2 });   // 빈 의자 옆
 camp.obstacles.push({ x: -4.7, z: 2.2, r: 0.5 });
-const girl = createGirl(world, A.girl, { camera, obstacles: [...camp.obstacles, ...spots.map(s => ({ x: s.pos.x, z: s.pos.y, r: 2.1 }))] });
+const girl = createGirl(world, A.girl, { camera, seats: camp.seats, obstacles: [...camp.obstacles, ...spots.map(s => ({ x: s.pos.x, z: s.pos.y, r: 1.85 }))] });
 const dayNight = setupDayNight({ scene, renderer, lights, mobile: A.mobile });
 
 spots.push({

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { MUSIC } from './config.js';
 
-/** 캐릭터 머리 위에 뜨는 말풍선. 안의 동그란 배지를 누르면 해당 음악 서비스가 열린다 */
+/** 캐릭터 머리 위에 뜨는 말풍선. 안의 동그란 아이콘을 누르면 해당 음악 서비스가 열린다 */
 export function createBubble(camera) {
   const el = document.createElement('div');
   el.id = 'bubble';
@@ -11,8 +11,11 @@ export function createBubble(camera) {
     a.target = '_blank';
     a.rel = 'noopener';
     a.title = m.label;
-    a.textContent = m.glyph;
-    a.style.setProperty('--c', m.color);
+    const img = document.createElement('img');
+    img.src = m.icon;
+    img.alt = m.label;
+    if (m.color) { a.style.setProperty('--c', m.color); img.className = 'glyph'; }
+    a.appendChild(img);
     a.style.setProperty('--i', i);
     el.appendChild(a);
   });

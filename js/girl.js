@@ -5,7 +5,7 @@ const KEYS = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1],
 const SPEED = 4.6, ISLAND_R = 12.4, BODY_R = 0.55;
 
 /** 키보드로 걸어다니는 아이. 카메라가 보는 방향 기준으로 움직인다 */
-export function createGirl(world, model, { camera, obstacles }) {
+export function createGirl(world, model, { camera, obstacles, seats = [] }) {
   const root = model;
   root.scale.setScalar(1.15);
   world.add(root);
@@ -30,6 +30,7 @@ export function createGirl(world, model, { camera, obstacles }) {
 
   const fwd = new THREE.Vector3(), move = new THREE.Vector2();
   let facing = 0.3, walk = 0, phase = 0;
+  let seat = null, lastSeat = null, sit = 0, still = 0;      // 앉을 의자, 앉은 정도(0~1), 멈춰 있던 시간
 
   return {
     pos, hit, head,
@@ -55,19 +56,35 @@ export function createGirl(world, model, { camera, obstacles }) {
         diff = Math.atan2(Math.sin(diff), Math.cos(diff));
         facing += diff * Math.min(1, dt * 12);
         phase += dt * 11;
+        still = 0;
+        seat = null;                             // 움직이면 일어난다
+      } else {
+        still += dt;
+        // 의자 가까이에 잠깐 서 있으면 앉는다
+        if (!seat && still > 0.35) seat = seats.find(c => Math.hypot(c.x - pos.x, c.z - pos.y) < 2.3) ?? null;
       }
+      sit = THREE.MathUtils.lerp(sit, seat ? 1 : 0, Math.min(1, dt * 7));
+      if (seat) lastSeat = seat;
       walk = THREE.MathUtils.lerp(walk, moving ? 1 : 0, Math.min(1, dt * 10));
-      const idle = 1 - walk, s = Math.sin(phase);
-      root.position.set(pos.x, Math.abs(Math.cos(phase)) * 0.09 * walk, pos.y);
-      root.rotation.y = facing;
-      legR.rotation.x = s * 0.75 * walk;
-      legL.rotation.x = -s * 0.75 * walk;
+      const idle = (1 - walk) * (1 - sit), s = Math.sin(phase);
+      const c = lastSeat ?? { x: pos.x, z: pos.y, facing, y: 0 };
+      let turn = c.facing - facing;
+      turn = Math.atan2(Math.sin(turn), Math.cos(turn));
+      root.position.set(
+        THREE.MathUtils.lerp(pos.x, c.x, sit),
+        Math.abs(Math.cos(phase)) * 0.09 * walk + c.y * sit,
+        THREE.MathUtils.lerp(pos.y, c.z, sit),
+      );
+      root.rotation.y = facing + turn * sit;
+      // 앉으면 다리를 앞으로 뻗고 살짝 까딱인다
+      legR.rotation.x = s * 0.75 * walk - sit * (1.35 + Math.sin(t * 3) * 0.12);
+      legL.rotation.x = -s * 0.75 * walk - sit * (1.35 + Math.sin(t * 3 + 2) * 0.12);
       armL.rotation.x = s * 0.7 * walk;
       armL.rotation.z = 0.12;
       // 서 있을 때는 오른팔을 들어 흔든다
       armR.rotation.x = -s * 0.7 * walk;
-      armR.rotation.z = -0.12 * walk + idle * (-2.65 + Math.sin(t * 7) * 0.22);
-      head.rotation.z = Math.sin(t * 2) * 0.05 * idle + s * 0.03 * walk;
+      armR.rotation.z = -0.12 * (1 - idle) + idle * (-2.65 + Math.sin(t * 7) * 0.22);
+      head.rotation.z = Math.sin(t * 2) * 0.05 * (1 - walk) + s * 0.03 * walk;
       head.position.y = headY + Math.sin(t * 2.4) * 0.012 * idle;
       body.position.y = bodyY;
     },

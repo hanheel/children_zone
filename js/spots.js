@@ -94,11 +94,11 @@ function cameraSpot(root) {
 
 export function buildSpots(world, A) {
   // V자: 가운데가 가장 앞, 양옆은 뒤로
-  const defs = [[A.stump_lp, lpSpot, -4.9, 6.6, 0.3], [A.stump_film, filmSpot, -0.4, 10.4, -0.25], [A.stump_camera, cameraSpot, 6.5, 6.6, -0.4]];
+  const defs = [[A.stump_lp, lpSpot, -4.9, 6.6, 0.3], [A.stump_film, filmSpot, -0.4, 10.4, -0.25], [A.stump_camera, cameraSpot, 4.9, 8.0, -0.4]];
   return defs.map(([scene, make, x, z, ry]) => {
     scene.position.set(x, 0, z);
     scene.rotation.y = ry;
-    scene.scale.setScalar(1.15);
+    scene.scale.setScalar(1.0);
     world.add(scene);
     const spot = make(scene);
     spot.pos = new THREE.Vector2(x, z);
@@ -137,7 +137,7 @@ export function setupHover({ renderer, camera, spots, tip, walker, onMiss }) {
     }
     active = hit;
     // 캐릭터가 다가가도 반응한다
-    near = walker ? spots.find(s => s.pos && s.pos.distanceTo(walker.pos) < 3.6) ?? null : null;
+    near = walker ? spots.find(s => s.pos && s.pos.distanceTo(walker.pos) < 3.3) ?? null : null;
     spots.forEach(s => s.update?.(t, dt, s === active || s === near));
     el.style.cursor = active ? 'pointer' : 'grab';
     const shown = active ?? near;              // 마우스가 우선, 없으면 캐릭터가 다가간 대상
