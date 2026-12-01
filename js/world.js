@@ -16,6 +16,14 @@ export function buildWorld(world, A) {
 
   const camper = put(world, A.camper, -3.0, -5.4, 0.3, 1.2);
 
+  // 캠핑카 지붕 앞쪽 가장자리에 걸터앉은 해바라기 인형 (캠핑카 기준 좌표)
+  const flower = A.flower;
+  flower.position.set(1.6, 4.02, 0.8);
+  flower.scale.setScalar(1.25);
+  camper.add(flower);
+  const flowerHead = flower.getObjectByName('fHead');
+  const flowerRot = flowerHead.rotation.clone();
+
   // 모닥불
   const fire = put(world, A.campfire, 0.6, 1.4, 0.4, 1.15);
   const flames = ['flame0', 'flame1', 'flame2', 'flame3'].map(n => fire.getObjectByName(n));
@@ -114,6 +122,7 @@ export function buildWorld(world, A) {
     hangingLantern: swing,
     lanternHit,
     update(t, night) {
+      flowerHead.rotation.z = flowerRot.z + Math.sin(t * 1.6) * 0.1;
       boyHead.rotation.z = headRot.z + Math.sin(t * 2.2) * 0.07;
       boyHead.rotation.x = headRot.x + Math.sin(t * 4.4) * 0.03;
       strum.rotation.x = strumRot.x + Math.sin(t * 8.8) * 0.16;

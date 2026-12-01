@@ -269,6 +269,46 @@ def build_boy():
     render('boy_side', cam=(-5.5, -4.0, 2.4), look=(0, -0.1, 1.15), lens=70)
 
 
-which = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else ['girl', 'boy']
+# ------------------------------------------------------------------ 해바라기 인형 (앉은 자세)
+def build_flower():
+    reset()
+    PAL.update({'fFace': 'ffe36a', 'fPetal': 'f7b030', 'fCheek': 'f25a2c', 'fDress': '2f9a3c', 'fStitch': '9a6a1e'})
+    # 몸: 아래가 넓은 초록 원피스. 원점이 엉덩이 바닥
+    dress = lathe('fDressM', [(0, 0), (0.4, 0), (0.46, 0.05), (0.44, 0.14), (0.3, 0.55), (0.2, 0.74), (0.12, 0.8), (0, 0.8)], 'fDress', seg=40)
+    clay(dress, sub=1, amt=0.03, size=0.4, seed=11)
+    parts = [dress]
+    # 팔: 옆으로 살짝 벌린 통통한 팔
+    for sx in (-1, 1):
+        parts.append(limb(f'fArm{sx}', [(sx * 0.2, 0, 0.66), (sx * 0.42, -0.04, 0.45), (sx * 0.5, -0.08, 0.2)], 0.085, 'fFace'))
+        # 다리: 앞으로 뻗음
+        parts.append(limb(f'fLeg{sx}', [(sx * 0.2, -0.2, 0.12), (sx * 0.27, -0.55, 0.12), (sx * 0.3, -0.78, 0.1)], 0.115, 'fFace'))
+        # 잘린 단면이 보이지 않게 손발 끝을 둥글게 막는다
+        parts.append(ball(f'fHand{sx}', 0.09, 'fFace', seg=14, loc=(sx * 0.5, -0.08, 0.2)))
+        parts.append(ball(f'fFoot{sx}', 0.125, 'fFace', seg=16, loc=(sx * 0.3, -0.78, 0.1)))
+    join(parts, 'fBody')
+
+    # 머리: 노란 얼굴 + 주황 꽃잎 9장 + 바느질 자국
+    hp = [ball('fFaceM', 0.4, 'fFace', seg=40, scale=(1.0, 0.82, 0.97))]
+    hp.append(rcyl('fBack', 0.5, 0.2, 'fPetal', bevel=0.09, seg=40, loc=(0, 0.2, 0), rot=(math.pi / 2, 0, 0)))
+    n = 9
+    for i in range(n):
+        a = i / n * 2 * math.pi + 0.2
+        cx, cz = math.sin(a), math.cos(a)
+        pet = ball(f'fPet{i}', 0.25, 'fPetal', seg=20, loc=(cx * 0.47, 0.06, cz * 0.47), scale=(1, 0.62, 1))
+        hp.append(pet)
+        hp.append(tube(f'fSt{i}', [(cx * 0.44, -0.105, cz * 0.44), (cx * 0.52, -0.1, cz * 0.52), (cx * 0.6, -0.07, cz * 0.6)], 0.016, 'fStitch'))
+    for sx in (-1, 1):
+        hp.append(ball(f'fEye{sx}', 0.034, 'ink', seg=10, loc=(sx * 0.11, -0.325, 0.05), scale=(1, 0.5, 1.1)))
+        hp.append(ball(f'fChk{sx}', 0.085, 'fCheek', seg=14, loc=(sx * 0.23, -0.285, -0.06), scale=(1, 0.3, 0.85), rot=(0, 0, sx * 0.55)))
+    head = join(hp, 'fHead')
+    clay(head, sub=0, amt=0.012, size=0.4, seed=12)
+    origin_to(head, (0, 0, -0.34))
+    head.location = (0, 0, 0.8)
+    head.rotation_euler = (0.08, 0.12, 0)
+    export('flower')
+    render('flower', cam=(2.4, -5.5, 2.0), look=(0, -0.1, 0.75), lens=70)
+
+
+which = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else ['girl', 'boy', 'flower']
 for w in which:
-    {'girl': build_girl, 'boy': build_boy}[w]()
+    {'girl': build_girl, 'boy': build_boy, 'flower': build_flower}[w]()

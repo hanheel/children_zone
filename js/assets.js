@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 
-const FILES = ['island', 'camper', 'nature', 'campfire', 'gear', 'mobile', 'stump_lp', 'stump_film', 'stump_camera', 'boy', 'girl'];
+const FILES = ['island', 'camper', 'nature', 'campfire', 'gear', 'mobile', 'stump_lp', 'stump_film', 'stump_camera', 'boy', 'girl', 'flower'];
 
 // 손으로 주무른 듯한 미세 요철
 const clayBump = (() => {
@@ -86,7 +86,7 @@ export async function loadAssets() {
   const out = {};
   await Promise.all(FILES.map(async f => {
     const g = await loader.loadAsync(`models/${f}.glb`);
-    prepare(g.scene, f === 'boy' || f === 'girl' ? 0.85 : 0.5);   // 얼굴이 모자 그늘로 칙칙해지지 않게
+    prepare(g.scene, f === 'boy' || f === 'girl' || f === 'flower' ? 0.85 : 0.5);   // 얼굴이 모자 그늘로 칙칙해지지 않게
     out[f] = g.scene;
   }));
   return out;
