@@ -23,6 +23,10 @@ export function buildWorld(world, A) {
   camper.add(flower);
   const flowerHead = flower.getObjectByName('fHead');
   const flowerRot = flowerHead.rotation.clone();
+  // 지붕 위는 다른 불빛이 닿지 않아, 밤에 인형 앞쪽에서 약하게 비춘다
+  const flowerLight = new THREE.PointLight(0xffe2b0, 0, 5.5, 1.6);
+  flowerLight.position.set(1.9, 5.3, 2.4);
+  camper.add(flowerLight);
 
   // 모닥불
   const fire = put(world, A.campfire, 0.6, 1.4, 0.4, 1.15);
@@ -123,6 +127,7 @@ export function buildWorld(world, A) {
     lanternHit,
     update(t, night) {
       flowerHead.rotation.z = flowerRot.z + Math.sin(t * 1.6) * 0.1;
+      flowerLight.intensity = night * 6;
       boyHead.rotation.z = headRot.z + Math.sin(t * 2.2) * 0.07;
       boyHead.rotation.x = headRot.x + Math.sin(t * 4.4) * 0.03;
       strum.rotation.x = strumRot.x + Math.sin(t * 8.8) * 0.16;
