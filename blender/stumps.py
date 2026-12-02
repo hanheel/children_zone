@@ -199,6 +199,52 @@ def build_camera():
     render('stump_camera', cam=(4.5, -5.5, 4.2), look=(0, 0, 1.1))
 
 
-which = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else ['lp', 'film', 'camera']
+def build_calendar():
+    """그루터기 위 탁상 달력: 빨간 머리띠, 고리 두 개, 날짜 칸. 한 칸은 형광펜 노랑"""
+    reset()
+    st = stump(0)
+    dr = dressing(0)
+    z0 = H + 0.06
+    W, HH, T, LEAN = 1.55, 1.3, 0.09, 0.3
+    # 앞판: XZ 평면에 세워 만들고 뒤로 기울인다(아래 모서리가 원점)
+    front = [box('calPage', (W, T, HH), 'white', bevel=0.04, seg=4, loc=(0, 0, HH / 2))]
+    front.append(box('calHead', (W + 0.02, T + 0.02, 0.3), 'red', bevel=0.04, seg=4, loc=(0, 0, HH - 0.15)))
+    # 머리띠 위의 해
+    front.append(ball('calSun', 0.085, 'sun', seg=14, loc=(-0.5, -T / 2 - 0.01, HH - 0.15), scale=(1, 0.3, 1)))
+    cw, ch = 0.17, 0.15
+    for r in range(4):
+        for c in range(7):
+            col = 'butter' if (r, c) == (2, 4) else ('pink' if c == 0 else 'bone')
+            front.append(box(f'cell{r}{c}', (cw * 0.8, 0.03, ch * 0.74), col, bevel=0.012, loc=((c - 3) * cw * 1.14, -T / 2 - 0.004, HH - 0.5 - r * ch * 1.16)))
+    fp = join(front, 'calFront')
+    origin_to(fp, (0, 0, 0))           # 아래 모서리를 축으로 기울인다
+    fp.rotation_euler = (-LEAN, 0, 0)
+    fp.location = (0, -0.36, z0)
+    # 뒤판: 반대쪽으로 기울여 삼각대 모양
+    bp = box('calBack', (W, T, HH), 'bone', bevel=0.04, seg=4, loc=(0, 0, HH / 2))
+    select(bp)
+    bpy.ops.object.transform_apply(location=True)
+    origin_to(bp, (0, 0, 0))
+    bp.rotation_euler = (LEAN, 0, 0)
+    bp.location = (0, 0.36, z0)
+    base = box('calBase', (W, 0.78, 0.06), 'bone', bevel=0.025, loc=(0, 0, z0 + 0.03))
+    # 꼭대기를 잇는 고리
+    top_z = z0 + HH * math.cos(LEAN)
+    rings = [torus(f'calRing{i}', 0.1, 0.028, 'steel', seg=24, rseg=8, loc=(x, 0, top_z - 0.03), rot=(0, math.pi / 2, 0)) for i, x in enumerate((-0.42, 0.42))]
+    # 두 판 사이를 메우는 쐐기: 옆에서 봤을 때 속이 검게 비지 않게 한다
+    hx, th = W / 2 - 0.035, HH * math.cos(LEAN) - 0.06
+    vs = [(sx * hx, y, z0 + z) for sx in (-1, 1) for (y, z) in ((-0.33, 0.03), (0.33, 0.03), (0, th))]
+    me = bpy.data.meshes.new('calFill')
+    me.from_pydata(vs, [], [(0, 1, 2), (3, 5, 4), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)])
+    fill = bpy.data.objects.new('calFill', me)
+    bpy.context.scene.collection.objects.link(fill)
+    me.materials.append(mat('bone'))
+    cal = join([fp, bp, base, fill] + rings, 'calendar')
+    origin_to(cal, (0, 0, z0))
+    export('stump_calendar')
+    render('stump_calendar', cam=(4.5, -5.5, 4.2), look=(0, 0, 1.4))
+
+
+which = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else ['film', 'camera', 'calendar']
 for w in which:
-    {'lp': build_lp, 'film': build_film, 'camera': build_camera}[w]()
+    {'lp': build_lp, 'film': build_film, 'camera': build_camera, 'calendar': build_calendar}[w]()

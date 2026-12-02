@@ -1,9 +1,17 @@
 // 그루터기 클릭 시 열 주소
 export const LINKS = {
-  music: { url: 'https://open.spotify.com/intl-ko/artist/2OdJuXkMIuC9orz4OrulDD', label: 'Spotify' },
   video: { url: 'https://www.youtube.com/@childrenzone_cso', label: 'YouTube' },
   photo: { url: 'https://www.instagram.com/childrenzone_cso/', label: 'Instagram' },
 };
+
+// 공연 일정을 적어 둔 구글 스프레드시트('링크가 있는 모든 사용자 보기'로 공유). 시트를 고치면 배포 없이 반영된다
+// 열: 날짜 | 시간 | 제목 | 장소 | 예매링크 | 굿즈링크. 양식은 docs/shows-template.csv 참고
+export const SHEET_ID = '1PO8WaGbrrHxZNHekv3xzkwy0vbQv9dEwz3fQretfyhQ';
+export const SHEET_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=0`;
+
+// 시트를 한 번도 읽지 못했을 때만 쓰는 값. 평소에는 시트 내용이 이 값을 대신한다
+export const SHOWS = [];
+export const GOODS_URL = '';
 
 // 지붕 위 해바라기 인형을 눌렀을 때 뜨는 말풍선 문구
 export const NOTICE = '12/21 정오 인형 발매';

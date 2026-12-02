@@ -9,6 +9,9 @@ import { createGirl } from './girl.js';
 import { createFlag } from './flag.js';
 import { createBubble } from './bubble.js';
 import { createJoystick } from './joystick.js';
+import { createCalendar } from './calendar.js';
+import { loadShows } from './shows.js';
+import { SHEET_CSV_URL } from './config.js';
 
 const { renderer, scene, camera, controls, lights } = createStage();
 const A = await loadAssets();
@@ -30,6 +33,10 @@ spots.push({
 });
 // 두 아이를 누르면 머리 위에 음악 서비스 말풍선이 뜬다
 const bubble = createBubble(camera);
+const calendar = createCalendar();
+spots.find(s => s.key === 'calendar').onClick = () => calendar.open();
+// 시트가 연결돼 있으면 화면을 먼저 띄운 뒤 일정을 받아 달력에 채운다
+if (SHEET_CSV_URL) loadShows(SHEET_CSV_URL).then(data => { if (data) calendar.setShows(data.shows, null, data.goods); });
 // 지붕 위 인형을 누르면 발매 소식 말풍선이 뜬다
 const notice = bubble.addNote(camp.flower.head, 1.7, NOTICE);
 spots.push({ hit: camp.flower.hit, anchor: camp.flower.head, onClick: notice.toggle });
@@ -60,4 +67,4 @@ renderer.setAnimationLoop(() => {
   controls.update();
   renderer.render(scene, camera);
 });
-window.__camp = { dayNight, camera, controls, spots, girl, bubble, camp, renderer, scene };
+window.__camp = { dayNight, camera, controls, spots, girl, bubble, camp, renderer, scene, calendar };

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 
-const FILES = ['island', 'camper', 'nature', 'campfire', 'gear', 'mobile', 'stump_lp', 'stump_film', 'stump_camera', 'boy', 'girl', 'flower'];
+const FILES = ['island', 'camper', 'nature', 'campfire', 'gear', 'mobile', 'stump_film', 'stump_calendar', 'stump_camera', 'boy', 'girl', 'flower'];
 
 // 손으로 주무른 듯한 미세 요철
 const clayBump = (() => {

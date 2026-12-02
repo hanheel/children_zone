@@ -1,0 +1,190 @@
+import { SHOWS, GOODS_URL } from './config.js';
+
+const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
+const pad = n => String(n).padStart(2, '0');
+const keyOf = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
+
+// 크레용 질감: 선을 삐뚤빼뚤하게 밀고(displace), 군데군데 덜 칠해진 것처럼 구멍을 낸다(grain)
+const DEFS = `
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="crayon" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="wob"/>
+    <feDisplacementMap in="SourceGraphic" in2="wob" scale="5" result="moved"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="9" result="grain"/>
+    <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 2.0" result="holes"/>
+    <feComposite in="moved" in2="holes" operator="in"/>
+  </filter>
+</svg>`;
+
+const SUN = `
+<svg class="cal-sun" viewBox="0 0 120 120" aria-hidden="true">
+  <g filter="url(#crayon)" fill="none" stroke-linecap="round">
+    <g stroke="#f59a1b" stroke-width="7">
+      <path d="M60 6v16M60 98v16M6 60h16M98 60h16M22 22l11 11M87 87l11 11M98 22 87 33M33 87 22 98"/>
+    </g>
+    <circle cx="60" cy="60" r="27" fill="#ffd43b" stroke="#f5a81b" stroke-width="5"/>
+    <g stroke="#3a2f2c" stroke-width="4">
+      <path d="M49 55v5M71 55v5M50 68q10 9 20 0"/>
+    </g>
+    <g fill="#ff8f7a" stroke="none"><circle cx="43" cy="66" r="5"/><circle cx="77" cy="66" r="5"/></g>
+  </g>
+</svg>`;
+
+const MOON = `
+<svg class="cal-moon" viewBox="0 0 120 120" aria-hidden="true">
+  <g filter="url(#crayon)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M78 18a44 44 0 1 0 24 68 36 36 0 0 1-24-68z" fill="#ffe27a" stroke="#f0b93a" stroke-width="5"/>
+    <g fill="none" stroke="#3a2f2c" stroke-width="4"><path d="M50 58q5 5 10 0M54 74q6 4 11-1"/></g>
+    <g fill="#ffd43b" stroke="#f0b93a" stroke-width="3">
+      <path d="m100 30 3 8 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z"/>
+      <path d="m22 92 2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1z"/>
+    </g>
+  </g>
+</svg>`;
+
+// 버튼 아이콘: 손으로 그린 듯한 굵은 선의 입장권과 쇼핑백
+const TICKET = `<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5q0-2 2-2h20q2 0 2 2v3.2a2.6 2.6 0 0 0 0 5.1V22q0 2-2 2H6q-2 0-2-2v-3.2a2.6 2.6 0 0 0 0-5.1z"/><path d="M12.5 9.5v2M12.5 15v2M12.5 20.5v2"/><path d="m19.5 13 1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3z" fill="currentColor" stroke-width="1"/></g></svg>`;
+const BAG = `<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 11.5h19l1.6 14q.2 2-1.8 2H6.7q-2 0-1.8-2z"/><path d="M11.5 14.5V10a4.5 4.5 0 0 1 9 0v4.5"/><path d="M13 20.5q3 2.6 6 0"/></g></svg>`;
+
+/** 스케치북에 크레용으로 그린 듯한 공연 일정 달력. 화면을 가득 채운다 */
+export function createCalendar() {
+  document.body.insertAdjacentHTML('beforeend', DEFS);
+  const root = document.createElement('div');
+  root.id = 'cal';
+  root.innerHTML = `
+    <div class="cal-book" role="dialog" aria-modal="true" aria-label="공연 일정">
+      <div class="cal-rings" aria-hidden="true"></div>
+      <button class="cal-close" type="button" aria-label="닫기">×</button>
+      <div class="cal-page">
+        ${SUN}
+        <div class="cal-head">
+          <button class="cal-nav" data-step="-1" type="button" aria-label="이전 달">‹</button>
+          <h2></h2>
+          <button class="cal-nav" data-step="1" type="button" aria-label="다음 달">›</button>
+        </div>
+        <div class="cal-week">${DAYS.map(d => `<span>${d}</span>`).join('')}</div>
+        <div class="cal-grid"></div>
+        <section class="cal-next">
+          ${MOON}
+          <p class="cal-label"></p>
+          <p class="cal-when"></p>
+          <p class="cal-what"></p>
+          <p class="cal-where"></p>
+          <div class="cal-links">
+            <a class="cal-btn ticket" target="_blank" rel="noopener">${TICKET}예매하기</a>
+            <a class="cal-btn goods" target="_blank" rel="noopener">${BAG}굿즈 구매</a>
+          </div>
+        </section>
+      </div>
+    </div>`;
+  document.body.appendChild(root);
+
+  const $ = q => root.querySelector(q);
+  const title = $('h2'), grid = $('.cal-grid');
+  const now = new Date();
+  const today = keyOf(now.getFullYear(), now.getMonth(), now.getDate());
+  let shows = SHOWS, goods = GOODS_URL, year = now.getFullYear(), month = now.getMonth(), picked = null;
+
+  const sorted = () => [...shows].sort((a, b) => (a.date + (a.time ?? '')).localeCompare(b.date + (b.time ?? '')));
+  /** 오늘 이후 가장 가까운 공연 */
+  const nearest = () => sorted().find(s => s.date >= today) ?? null;
+
+  function renderNext() {
+    const s = picked ?? nearest();
+    grid.querySelectorAll('.cal-cell.show').forEach(c => c.classList.toggle('picked', c.dataset.date === picked?.date));
+    $('.cal-label').textContent = picked ? '선택한 공연' : '가장 가까운 공연';
+    if (!s) {
+      $('.cal-when').textContent = '';
+      $('.cal-what').textContent = '예정된 공연이 아직 없어요';
+      $('.cal-where').textContent = '';
+    } else {
+      const d = new Date(`${s.date}T00:00:00`);
+      $('.cal-when').textContent = `${d.getMonth() + 1}월 ${d.getDate()}일 ${DAYS[d.getDay()]}요일${s.time ? ` ${s.time}` : ''}`;
+      $('.cal-what').textContent = s.title;
+      $('.cal-where').textContent = s.place ?? '';
+    }
+    const link = (el, url) => { el.hidden = !url; if (url) el.href = url; else el.removeAttribute('href'); };
+    link($('.ticket'), s?.ticket);
+    link($('.goods'), goods);
+    $('.cal-links').hidden = !s?.ticket && !goods;
+  }
+
+  function render() {
+    title.textContent = `${year}년 ${month + 1}월`;
+    const first = new Date(year, month, 1).getDay(), days = new Date(year, month + 1, 0).getDate();
+    const rows = Math.ceil((first + days) / 7);
+    const byDate = new Map();
+    shows.forEach(s => byDate.set(s.date, [...(byDate.get(s.date) ?? []), s]));
+
+    // 칸 사이 줄은 크레용 필터를 건 SVG 한 장으로 긋는다
+    let lines = '';
+    for (let c = 1; c < 7; c++) lines += `<line x1="${c * 100}" y1="6" x2="${c * 100}" y2="${rows * 100 - 6}"/>`;
+    for (let r = 0; r <= rows; r++) lines += `<line x1="6" y1="${r * 100}" x2="694" y2="${r * 100}"/>`;
+    grid.style.setProperty('--rows', rows);
+    grid.innerHTML = `<svg class="cal-lines" viewBox="0 0 700 ${rows * 100}" preserveAspectRatio="none" aria-hidden="true"><g filter="url(#crayon)">${lines}</g></svg>`;
+    for (let i = 0; i < rows * 7; i++) {
+      const d = i - first + 1;
+      const cell = document.createElement(d >= 1 && d <= days && byDate.has(keyOf(year, month, d)) ? 'button' : 'div');
+      cell.className = 'cal-cell';
+      cell.style.setProperty('--i', i);
+      if (d >= 1 && d <= days) {
+        const k = keyOf(year, month, d), list = byDate.get(k);
+        if (k === today) cell.classList.add('today');
+        if (i % 7 === 0) cell.classList.add('sun');
+        const num = document.createElement('b');
+        num.textContent = d;
+        cell.appendChild(num);
+        if (k === today) {
+          const tag = document.createElement('em');
+          tag.textContent = 'Today !';
+          cell.appendChild(tag);
+        }
+        if (list) {
+          cell.classList.add('show');
+          cell.type = 'button';
+          const name = document.createElement('small');
+          name.textContent = list.map(s => s.title).join(', ');
+          cell.appendChild(name);
+          cell.dataset.date = k;
+          // 누른 날짜의 공연을 아래에 보여 준다. 같은 날짜를 다시 누르면 가장 가까운 공연으로 돌아간다
+          cell.addEventListener('click', () => { picked = picked === list[0] ? null : list[0]; renderNext(); });
+        }
+      }
+      grid.appendChild(cell);
+    }
+    renderNext();
+  }
+
+  // 닫을 때는 떨어지는 움직임이 끝난 뒤에 숨긴다
+  const close = () => {
+    if (!root.classList.contains('on') || root.classList.contains('out')) return;
+    root.classList.add('out');
+  };
+  root.addEventListener('animationend', e => {
+    if (e.target === root.firstElementChild && root.classList.contains('out')) root.classList.remove('on', 'out');
+  });
+  root.addEventListener('click', e => { if (e.target === root) close(); });
+  $('.cal-close').addEventListener('click', close);
+  root.querySelectorAll('.cal-nav').forEach(b => b.addEventListener('click', () => {
+    month += Number(b.dataset.step);
+    if (month < 0) { month = 11; year--; }
+    if (month > 11) { month = 0; year++; }
+    render();
+  }));
+  addEventListener('keydown', e => { if (e.code === 'Escape') close(); });
+  render();
+
+  return {
+    open() { picked = null; renderNext(); root.classList.remove('out'); root.classList.add('on'); },
+    close,
+    get isOpen() { return root.classList.contains('on'); },
+    /** 일정을 바꿔 다시 그린다. goto: 'YYYY-MM' 이면 그 달로 이동 */
+    setShows(next, goto, goodsUrl = goods) {
+      shows = next;
+      goods = goodsUrl;
+      picked = null;
+      if (goto) { [year, month] = goto.split('-').map(Number); month--; }
+      render();
+    },
+  };
+}

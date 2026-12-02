@@ -13,34 +13,6 @@ function regroup(root, names) {
   return g;
 }
 
-/** LP 그루터기: 올리면 판이 떠올라 기울어 돌고 음표가 튄다 */
-function lpSpot(root) {
-  const lp = root.getObjectByName('lp');
-  const baseY = lp.position.y;
-  const tilt = new THREE.Group();
-  tilt.position.copy(lp.position);
-  lp.position.set(0, 0, 0);
-  root.add(tilt);
-  tilt.add(lp);
-  const notes = [0, 1].map(i => root.getObjectByName(`note${i}`));
-  const noteY = notes.map(o => o.position.y);
-  let a = 0;
-  return {
-    root, label: LINKS.music.label, onClick: open('music'), anchor: tilt, tipY: 2.4,
-    update(t, dt, on) {
-      a = lerp(a, on ? 1 : 0, Math.min(1, dt * 5));
-      tilt.position.y = baseY + a * (1.1 + Math.sin(t * 2.2) * 0.12);
-      tilt.rotation.x = a * 0.75;
-      lp.rotation.y -= dt * (0.5 + a * 4.5);
-      notes.forEach((o, i) => {
-        o.scale.setScalar(0.001 + a * (1 + Math.sin(t * 5 + i * 2) * 0.12));
-        o.position.y = noteY[i] + a * 0.5 + Math.sin(t * 3 + i * 2.5) * 0.18 * a;
-        o.rotation.z = Math.sin(t * 2.4 + i) * 0.3;
-      });
-    },
-  };
-}
-
 /** 영사기 그루터기: 올리면 릴이 빨리 돌고 렌즈에서 빛이 나간다 */
 function filmSpot(root) {
   const g = regroup(root, ['projBody', 'reel1', 'reel2']);
@@ -92,9 +64,29 @@ function cameraSpot(root) {
   };
 }
 
+/** 달력 그루터기: 올리면 달력이 떠올라 까딱인다. 누르면 공연 일정 팝업 (링크 없음) */
+function calendarSpot(root) {
+  const g = regroup(root, ['calendar']);
+  // 얇은 판이라 구운 AO가 모서리마다 검은 테두리처럼 남는다. 달력에서는 AO를 쓰지 않는다
+  g.traverse(o => {
+    const col = o.isMesh && o.geometry.attributes.color;
+    if (col) { for (let i = 0; i < col.count; i++) col.setXYZ(i, 1, 1, 1); col.needsUpdate = true; }
+  });
+  let a = 0;
+  return {
+    root, key: 'calendar', label: '공연 일정', confirm: false, onClick() {}, anchor: g, tipY: 3.0,
+    update(t, dt, on) {
+      a = lerp(a, on ? 1 : 0, Math.min(1, dt * 5));
+      g.position.y = a * (0.55 + Math.sin(t * 2.2) * 0.1);
+      g.rotation.z = Math.sin(t * 2.6) * 0.07 * a;
+      g.rotation.y = Math.sin(t * 1.3) * 0.12 * a;
+    },
+  };
+}
+
 export function buildSpots(world, A) {
   // V자: 가운데가 가장 앞, 양옆은 뒤로
-  const defs = [[A.stump_lp, lpSpot, -4.9, 6.6, 0.3], [A.stump_film, filmSpot, -0.4, 10.4, -0.25], [A.stump_camera, cameraSpot, 4.9, 8.0, -0.4]];
+  const defs = [[A.stump_film, filmSpot, -4.9, 6.6, 0.1], [A.stump_calendar, calendarSpot, -0.4, 10.4, -0.2], [A.stump_camera, cameraSpot, 4.9, 8.0, -0.4]];
   return defs.map(([scene, make, x, z, ry]) => {
     scene.position.set(x, 0, z);
     scene.rotation.y = ry;
@@ -102,7 +94,7 @@ export function buildSpots(world, A) {
     world.add(scene);
     const spot = make(scene);
     spot.pos = new THREE.Vector2(x, z);
-    spot.confirm = true;
+    spot.confirm ??= true;              // 링크로 나가는 대상만 터치에서 두 번 탭
     // 떠오르고 흔들리는 물체 대신, 움직이지 않는 투명 기둥으로 마우스를 판정한다(툴팁 깜빡임 방지)
     spot.hit = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.9, 4.4, 16), HIT_MAT);
     spot.hit.position.y = 2.2;
