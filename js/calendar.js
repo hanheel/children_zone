@@ -42,6 +42,10 @@ const MOON = `
   </g>
 </svg>`;
 
+// 공연 정보 줄 아이콘: 시계와 위치 핀
+const CLOCK = `<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></svg>`;
+const PIN = `<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></g></svg>`;
+
 // 버튼 아이콘: 손으로 그린 듯한 굵은 선의 입장권과 쇼핑백
 const TICKET = `<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5q0-2 2-2h20q2 0 2 2v3.2a2.6 2.6 0 0 0 0 5.1V22q0 2-2 2H6q-2 0-2-2v-3.2a2.6 2.6 0 0 0 0-5.1z"/><path d="M12.5 9.5v2M12.5 15v2M12.5 20.5v2"/><path d="m19.5 13 1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3z" fill="currentColor" stroke-width="1"/></g></svg>`;
 const BAG = `<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 11.5h19l1.6 14q.2 2-1.8 2H6.7q-2 0-1.8-2z"/><path d="M11.5 14.5V10a4.5 4.5 0 0 1 9 0v4.5"/><path d="M13 20.5q3 2.6 6 0"/></g></svg>`;
@@ -56,7 +60,7 @@ export function createCalendar() {
       <div class="cal-rings" aria-hidden="true"></div>
       <button class="cal-close" type="button" aria-label="닫기">×</button>
       <div class="cal-page">
-        ${SUN}
+        ${SUN}${MOON}
         <div class="cal-head">
           <button class="cal-nav" data-step="-1" type="button" aria-label="이전 달">‹</button>
           <h2></h2>
@@ -65,11 +69,12 @@ export function createCalendar() {
         <div class="cal-week">${DAYS.map(d => `<span>${d}</span>`).join('')}</div>
         <div class="cal-grid"></div>
         <section class="cal-next">
-          ${MOON}
-          <p class="cal-label"></p>
-          <p class="cal-when"></p>
-          <p class="cal-what"></p>
-          <p class="cal-where"></p>
+          <div class="cal-stamp" aria-hidden="true"><span class="cal-sm"></span><b class="cal-sd"></b><span class="cal-sw"></span></div>
+          <div class="cal-info">
+            <p class="cal-label"><span class="cal-tag"></span><span class="cal-dday"></span></p>
+            <p class="cal-what"></p>
+            <p class="cal-meta"><span class="cal-time">${CLOCK}<span></span></span><span class="cal-where">${PIN}<span></span></span></p>
+          </div>
           <div class="cal-links">
             <a class="cal-btn ticket" target="_blank" rel="noopener">${TICKET}예매하기</a>
             <a class="cal-btn goods" target="_blank" rel="noopener">${BAG}굿즈 구매</a>
@@ -92,16 +97,25 @@ export function createCalendar() {
   function renderNext() {
     const s = picked ?? nearest();
     grid.querySelectorAll('.cal-cell.show').forEach(c => c.classList.toggle('picked', c.dataset.date === picked?.date));
-    $('.cal-label').textContent = picked ? '선택한 공연' : '가장 가까운 공연';
+    const next = $('.cal-next');
+    next.classList.toggle('empty', !s);
+    $('.cal-tag').textContent = picked ? '선택한 공연' : '가장 가까운 공연';
     if (!s) {
-      $('.cal-when').textContent = '';
       $('.cal-what').textContent = '예정된 공연이 아직 없어요';
-      $('.cal-where').textContent = '';
+      $('.cal-dday').textContent = '';
     } else {
       const d = new Date(`${s.date}T00:00:00`);
-      $('.cal-when').textContent = `${d.getMonth() + 1}월 ${d.getDate()}일 ${DAYS[d.getDay()]}요일${s.time ? ` ${s.time}` : ''}`;
+      const left = Math.round((d - new Date(`${today}T00:00:00`)) / 86400000);
+      $('.cal-sm').textContent = `${d.getMonth() + 1}월`;
+      $('.cal-sd').textContent = d.getDate();
+      $('.cal-sw').textContent = `${DAYS[d.getDay()]}요일`;
+      $('.cal-dday').textContent = left === 0 ? 'D-DAY' : left > 0 ? `D-${left}` : '지난 공연';
       $('.cal-what').textContent = s.title;
-      $('.cal-where').textContent = s.place ?? '';
+      $('.cal-time span').textContent = s.time ?? '';
+      $('.cal-where span').textContent = s.place ?? '';
+      $('.cal-time').hidden = !s.time;
+      $('.cal-where').hidden = !s.place;
+      $('.cal-meta').hidden = !s.time && !s.place;
     }
     const link = (el, url) => { el.hidden = !url; if (url) el.href = url; else el.removeAttribute('href'); };
     link($('.ticket'), s?.ticket);
