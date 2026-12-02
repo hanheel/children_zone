@@ -190,3 +190,23 @@ button.cal-cell { cursor: pointer; }
   .cal-btn { flex: 1; min-width: 0; font-size: 21px; padding: 8px 10px 9px; }
   .cal-btn svg { width: 24px; height: 24px; }
 }
+/* 같은 날 공연이 여럿이면 칸에 +N, 카드에는 좌우 테두리에 걸친 화살표 */
+.cal-plus { position: absolute; z-index: 1; top: 6px; right: 6px; padding: 1px 8px 2px; border: 2px solid #111; border-radius: 10px 8px 11px 7px; background: #ff5a3c; color: #fff; font: 700 15px/1.2 'Gaegu', sans-serif; font-style: normal; transform: rotate(4deg); box-shadow: 0 2px 0 #111; }
+/* 몇 번째 공연인지: 카드 오른쪽 위 테두리에 걸친 알약 */
+.cal-pn { position: absolute; z-index: 2; top: -15px; right: 22px; padding: 3px 12px 4px; border: 2.5px solid #111; border-radius: 99px; background: #fbf7ec; color: #111; font: 700 16px/1.1 'Gaegu', sans-serif; font-variant-numeric: tabular-nums; }
+.cal-pn:empty { display: none; }
+.cal-pg { display: none; position: absolute; z-index: 2; top: 50%; width: 38px; height: 38px; margin-top: -19px; border: 2.5px solid #111; border-radius: 50%; background: #fbf7ec; color: #111; font: 700 26px/1 'Gaegu', sans-serif; cursor: pointer; }
+.cal-pg.prev { left: -20px; }
+.cal-pg.next { right: -20px; }
+.cal-next.multi .cal-pg { display: grid; place-items: center; }
+.cal-next.multi { padding-left: 34px; padding-right: 34px; }
+/* 흐리게 하면 뒤의 테두리 선이 비쳐 보여서, 투명도 대신 불투명한 회색으로 칠한다 */
+.cal-pg:disabled { background: #e8e3d6; border-color: #bdb6a6; color: #bdb6a6; cursor: default; }
+.cal-pg:not(:disabled):hover { background: #ffe83d; }
+@media (max-width: 640px) {
+  .cal-plus { top: 3px; right: 3px; font-size: 12px; padding: 0 5px 1px; border-width: 1.5px; box-shadow: 0 1.5px 0 #111; }
+  .cal-pg { width: 30px; height: 30px; margin-top: -15px; font-size: 20px; }
+  .cal-pg.prev { left: -12px; }
+  .cal-pg.next { right: -12px; }
+  .cal-next.multi { padding-left: 22px; padding-right: 22px; }
+}

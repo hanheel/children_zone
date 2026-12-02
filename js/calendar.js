@@ -70,6 +70,9 @@ export function createCalendar() {
         <div class="cal-week">${DAYS.map(d => `<span>${d}</span>`).join('')}</div>
         <div class="cal-grid"></div>
         <section class="cal-next">
+          <span class="cal-pn"></span>
+          <button class="cal-pg prev" data-step="-1" type="button" aria-label="같은 날 이전 공연">‹</button>
+          <button class="cal-pg next" data-step="1" type="button" aria-label="같은 날 다음 공연">›</button>
           <button class="cal-more" type="button" aria-expanded="false"><span>▲</span><em>크게보기</em></button>
           <div class="cal-stamp" aria-hidden="true"><span class="cal-sm"></span><b class="cal-sd"></b><span class="cal-sw"></span></div>
           <div class="cal-info">
@@ -90,18 +93,28 @@ export function createCalendar() {
   const title = $('h2'), grid = $('.cal-grid');
   const now = new Date();
   const today = keyOf(now.getFullYear(), now.getMonth(), now.getDate());
-  let shows = SHOWS, year = now.getFullYear(), month = now.getMonth(), picked = null;
+  let shows = SHOWS, year = now.getFullYear(), month = now.getMonth(), picked = null, idx = 0;   // picked: 고른 날짜, idx: 카드에서 보고 있는 순서
 
   const sorted = () => [...shows].sort((a, b) => (a.date + (a.time ?? '')).localeCompare(b.date + (b.time ?? '')));
-  /** 오늘 이후 가장 가까운 공연 */
-  const nearest = () => sorted().find(s => s.date >= today) ?? null;
+  /** 카드에서 넘겨 볼 공연들: 고른 날짜(없으면 오늘 이후 가장 가까운 공연 날짜)에 있는 공연을 시간 순으로 */
+  const deck = () => {
+    const day = picked ?? sorted().find(s => s.date >= today)?.date;
+    return sorted().filter(s => s.date === day);
+  };
+  const current = () => deck()[idx] ?? null;
 
   function renderNext() {
-    const s = picked ?? nearest();
-    grid.querySelectorAll('.cal-cell.show').forEach(c => c.classList.toggle('picked', c.dataset.date === picked?.date));
+    const list = deck();
+    idx = Math.min(Math.max(idx, 0), Math.max(list.length - 1, 0));
+    const s = list[idx] ?? null;
+    grid.querySelectorAll('.cal-cell.show').forEach(c => c.classList.toggle('picked', c.dataset.date === picked));
+    // 같은 날 공연이 여럿이면 카드 좌우 화살표로 넘기고, 제목 줄에 몇 번째인지 적는다
+    $('.cal-next').classList.toggle('multi', list.length > 1);
+    $('.cal-pn').textContent = list.length > 1 ? `${idx + 1} / ${list.length}` : '';
+    root.querySelectorAll('.cal-pg').forEach(b => { b.disabled = idx + Number(b.dataset.step) < 0 || idx + Number(b.dataset.step) >= list.length; });
     const next = $('.cal-next');
     next.classList.toggle('empty', !s);
-    $('.cal-tag').textContent = picked ? '선택한 공연' : '가장 가까운 공연';
+    $('.cal-tag').textContent = picked ? '선택한 날 공연' : '가장 가까운 공연';
     if (!s) {
       $('.cal-what').textContent = '예정된 공연이 아직 없어요';
       $('.cal-dday').textContent = '';
@@ -159,12 +172,20 @@ export function createCalendar() {
           cell.classList.add('show');
           cell.type = 'button';
           const name = document.createElement('small');
-          name.textContent = list.map(s => s.title).join(', ');
+          const byTime = [...list].sort((a, b) => (a.time ?? '').localeCompare(b.time ?? ''));
+          name.textContent = byTime[0].title;
           cell.appendChild(name);
+          if (list.length > 1) {
+            const more = document.createElement('i');
+            more.className = 'cal-plus';
+            more.textContent = `+${list.length - 1}`;
+            cell.appendChild(more);
+          }
           cell.dataset.date = k;
           // 누른 날짜의 공연을 아래에 보여 준다. 같은 날짜를 다시 누르면 가장 가까운 공연으로 돌아간다
           cell.addEventListener('click', () => {
-            picked = picked === list[0] ? null : list[0];
+            picked = picked === k ? null : k;
+            idx = 0;
             renderNext();
             if (picked && narrow.matches) setExpanded(true);   // 좁은 화면에서는 고른 공연을 바로 크게 보여 준다
           });
@@ -188,12 +209,14 @@ export function createCalendar() {
   narrow.addEventListener('change', e => { if (!e.matches) setExpanded(false); });
 
   // 예매·굿즈 버튼 클릭은 홍보 효과의 핵심 지표라 공연 정보와 함께 남긴다
+  root.querySelectorAll('.cal-pg').forEach(b => b.addEventListener('click', () => { idx += Number(b.dataset.step); renderNext(); }));
+
   $('.ticket').addEventListener('click', () => {
-    const s = picked ?? nearest();
+    const s = current();
     track('ticket_click', { show_date: s?.date, show_title: s?.title, picked: !!picked });
   });
   $('.goods').addEventListener('click', () => {
-    const s = picked ?? nearest();
+    const s = current();
     track('goods_click', { show_date: s?.date, show_title: s?.title });
   });
 
@@ -216,7 +239,7 @@ export function createCalendar() {
   render();
 
   return {
-    open() { track('calendar_open'); picked = null; setExpanded(false); renderNext(); root.classList.remove('out'); root.classList.add('on'); },
+    open() { track('calendar_open'); picked = null; idx = 0; setExpanded(false); renderNext(); root.classList.remove('out'); root.classList.add('on'); },
     close,
     get isOpen() { return root.classList.contains('on'); },
     /** 일정을 바꿔 다시 그린다. goto: 'YYYY-MM' 이면 그 달로 이동 */

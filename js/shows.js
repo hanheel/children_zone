@@ -61,9 +61,11 @@ export function parseSheet(text) {
   const get = (r, k) => (idx[k] >= 0 ? r[idx[k]] ?? '' : '');
   const shows = [];
   for (const r of rows) {
-    const date = toDate(get(r, 'date')), title = get(r, 'title');
-    if (!date || !title) continue;                 // 날짜나 제목이 없는 줄은 건너뛴다
-    shows.push({ date, title, time: toTime(get(r, 'time')), place: get(r, 'place'), ticket: toUrl(get(r, 'ticket')), goods: toUrl(get(r, 'goods')) });
+    const date = toDate(get(r, 'date'));
+    if (!date) continue;                           // 날짜가 없거나 잘못된 줄은 건너뛴다
+    const place = get(r, 'place');
+    const title = get(r, 'title') || place || '공연';   // 제목이 비어 있으면 장소, 장소도 없으면 '공연'
+    shows.push({ date, title, time: toTime(get(r, 'time')), place, ticket: toUrl(get(r, 'ticket')), goods: toUrl(get(r, 'goods')) });
   }
   return { shows };
 }
