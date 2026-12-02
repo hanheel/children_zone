@@ -153,7 +153,7 @@ NO_RENDER=1 ... # 확인용 렌더 생략
 
 - 홍보 효과를 보기 위해 PostHog(개인 조직 `children_zone`, 프로젝트 `children-zone.me`)로 기록. 코드는 `src/analytics.ts`
 - 쿠키 없이 하루 단위로 익명 집계. 화면 녹화·히트맵·자동 클릭 수집은 끔
-- 기록하는 것: 페이지 방문(유입 경로 포함), `outbound_click`(서비스 이름·누른 위치), `ticket_click`(공연 날짜·제목), `goods_click`, `calendar_open`, `bubble_open`
+- 기록하는 것: 페이지 방문(유입 경로 포함), `outbound_click`(서비스 이름·누른 위치, GitHub 아이콘 포함), `ticket_click`(공연 날짜·제목), `goods_click`, `calendar_open`, `bubble_open`
 - 채널별 링크에 `?from=insta` 같은 꼬리표를 붙이면 유입 경로로 남음
 - 만든 사람 기기는 `?internal=1` 로 한 번 열면 그 브라우저에서 기록을 보내지 않음(`?internal=0` 으로 해제). `localhost` 에서는 기록하지 않음
 

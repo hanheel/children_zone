@@ -13,6 +13,7 @@ import { createCalendar } from './calendar.js';
 import { loadShows } from './shows.js';
 import { SHEET_CSV_URL } from './config.js';
 import { $ } from './dom.js';
+import { track } from './analytics.js';
 
 const { renderer, scene, camera, controls, lights } = createStage();
 const A = await loadAssets();
@@ -52,6 +53,7 @@ if (matchMedia('(pointer: coarse)').matches) {
 }
 bubble.addHint(girl.head, 1.65);
 $(document, '#toggle', HTMLButtonElement).addEventListener('click', () => dayNight.toggle());
+$(document, '#github', HTMLAnchorElement).addEventListener('click', () => track('outbound_click', { target: 'GitHub', place: 'corner' }));
 const updateHover = setupHover({ renderer, camera, spots, tip: $(document, '#tip', HTMLElement), walker: girl, onMiss: () => { bubble.close(); notice.close(); } });
 $(document, '#loading', HTMLElement).classList.add('done');
 
