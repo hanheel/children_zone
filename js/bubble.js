@@ -1,3 +1,4 @@
+import { track } from './analytics.js';
 import * as THREE from 'three';
 import { MUSIC } from './config.js';
 
@@ -10,6 +11,7 @@ export function createBubble(camera) {
     a.href = encodeURI(m.url);
     a.target = '_blank';
     a.rel = 'noopener';
+    a.addEventListener('click', () => track('outbound_click', { target: m.label, place: 'bubble' }));
     a.title = m.label;
     const img = document.createElement('img');
     img.src = m.icon;
@@ -59,6 +61,7 @@ export function createBubble(camera) {
     /** 같은 캐릭터를 다시 누르면 닫힌다 */
     toggle(obj, y) {
       if (anchor === obj) return close();
+      track('bubble_open');
       const hint = hints.find(h => h.obj === obj);
       if (hint) hint.done = true;
       anchor = obj;

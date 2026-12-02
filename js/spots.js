@@ -1,10 +1,14 @@
+import { track } from './analytics.js';
 import * as THREE from 'three';
 import { LINKS } from './config.js';
 import { glow } from './assets.js';
 
 const lerp = THREE.MathUtils.lerp;
 export const HIT_MAT = new THREE.MeshBasicMaterial({ visible: false });
-const open = key => () => window.open(LINKS[key].url, '_blank', 'noopener');
+const open = key => () => {
+  track('outbound_click', { target: LINKS[key].label, place: 'stump' });
+  window.open(LINKS[key].url, '_blank', 'noopener');
+};
 
 function regroup(root, names) {
   const g = new THREE.Group();

@@ -1,4 +1,5 @@
 import { SHOWS, GOODS_URL } from './config.js';
+import { track } from './analytics.js';
 
 const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
 const pad = n => String(n).padStart(2, '0');
@@ -186,6 +187,13 @@ export function createCalendar() {
   more.addEventListener('click', () => setExpanded(!page.classList.contains('expanded')));
   narrow.addEventListener('change', e => { if (!e.matches) setExpanded(false); });
 
+  // 예매·굿즈 버튼 클릭은 홍보 효과의 핵심 지표라 공연 정보와 함께 남긴다
+  $('.ticket').addEventListener('click', () => {
+    const s = picked ?? nearest();
+    track('ticket_click', { show_date: s?.date, show_title: s?.title, picked: !!picked });
+  });
+  $('.goods').addEventListener('click', () => track('goods_click'));
+
   const close = () => {
     if (!root.classList.contains('on') || root.classList.contains('out')) return;
     root.classList.add('out');
@@ -205,7 +213,7 @@ export function createCalendar() {
   render();
 
   return {
-    open() { picked = null; setExpanded(false); renderNext(); root.classList.remove('out'); root.classList.add('on'); },
+    open() { track('calendar_open'); picked = null; setExpanded(false); renderNext(); root.classList.remove('out'); root.classList.add('on'); },
     close,
     get isOpen() { return root.classList.contains('on'); },
     /** 일정을 바꿔 다시 그린다. goto: 'YYYY-MM' 이면 그 달로 이동 */
