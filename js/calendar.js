@@ -227,6 +227,12 @@ export function createCalendar() {
   root.addEventListener('animationend', e => {
     if (e.target === root.firstElementChild && root.classList.contains('out')) root.classList.remove('on', 'out');
   });
+  // 터치로 그루터기를 누르면 손을 뗀 직후 같은 자리에 클릭이 한 번 더 온다
+  // 막 열린 달력이 그 클릭을 받아 크게보기·날짜 선택·닫기가 되지 않도록, 열린 직후의 클릭은 버린다
+  let openedAt = 0;
+  root.addEventListener('click', e => {
+    if (performance.now() - openedAt < 450) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
   root.addEventListener('click', e => { if (e.target === root) close(); });
   $('.cal-close').addEventListener('click', close);
   root.querySelectorAll('.cal-nav').forEach(b => b.addEventListener('click', () => {
@@ -239,7 +245,7 @@ export function createCalendar() {
   render();
 
   return {
-    open() { track('calendar_open'); picked = null; idx = 0; setExpanded(false); renderNext(); root.classList.remove('out'); root.classList.add('on'); },
+    open() { track('calendar_open'); picked = null; idx = 0; setExpanded(false); renderNext(); root.classList.remove('out'); root.classList.add('on'); openedAt = performance.now(); },
     close,
     get isOpen() { return root.classList.contains('on'); },
     /** 일정을 바꿔 다시 그린다. goto: 'YYYY-MM' 이면 그 달로 이동 */
