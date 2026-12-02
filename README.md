@@ -10,11 +10,13 @@
 
 ## 실행
 
-빌드 과정 없는 정적 페이지. ES 모듈과 GLB를 불러오기 때문에 `file://` 이 아닌 로컬 서버 필요
+Vite + TypeScript. Node 22 이상
 
 ```bash
-python3 -m http.server 8377
-# http://localhost:8377
+npm install
+npm run dev        # 개발 서버 http://localhost:8377
+npm run build      # 타입 검사 후 dist/ 로 빌드
+npm run preview    # 빌드 결과 확인 http://localhost:8377
 ```
 
 ## 조작
@@ -25,14 +27,14 @@ python3 -m http.server 8377
 | `Enter` | 캐릭터가 다가간 그루터기의 링크 열기, 랜턴이면 낮/밤 전환 |
 | 마우스 hover / 클릭 | 그루터기 반응과 이름표 / 링크 열기(달력 그루터기는 공연 일정 팝업) |
 | 캐릭터 클릭 | 머리 위 말풍선에 음악 서비스 아이콘 표시, 아이콘을 누르면 이동 |
-| 지붕 위 해바라기 인형 클릭 | 발매 소식 말풍선 표시 (`js/config.js` 의 `NOTICE`) |
+| 지붕 위 해바라기 인형 클릭 | 발매 소식 말풍선 표시 (`src/config.ts` 의 `NOTICE`) |
 | 빈 의자 옆에 멈춤 | 조작하는 아이가 의자에 앉음, 움직이면 일어남 |
 | 드래그 / 휠 | 시점 회전 / 확대 |
 | 터치 기기 | 왼쪽 아래 조이스틱으로 이동, 그루터기는 첫 탭에 반응·이름표 표시 후 한 번 더 탭하면 열림 |
 | 우측 상단 버튼, 걸이 랜턴 클릭 | 낮/밤 전환 |
 
 - 낮/밤 초기값은 OS의 라이트/다크 모드(`prefers-color-scheme`)
-- 그루터기 링크는 `js/config.js` 의 `LINKS`, 말풍선의 음악 서비스 목록은 `MUSIC`
+- 그루터기 링크는 `src/config.ts` 의 `LINKS`, 말풍선의 음악 서비스 목록은 `MUSIC`
 
 ## 구현 방식
 
@@ -76,23 +78,27 @@ NO_RENDER=1 ... # 확인용 렌더 생략
 - **이름 있는 부품**: 움직일 부분은 별도 오브젝트로 두고 원점을 관절에 맞춤 (`gArmR`, `reel1`, `lp`, `bStrum` 등). three.js에서 이름으로 찾아 회전
 - **묶음 GLB의 원점**: 소품 여러 개를 한 파일에 나란히 두고 `set_origins` 로 각자의 바닥 중심을 원점으로 지정. three.js의 `take()` 가 이름으로 복제해 배치
 
-### 장면 (`js/`)
+### 장면 (`src/`)
 
 | 파일 | 역할 |
 |---|---|
-| `main.js` | 진입점. 로딩, 조립, 렌더 루프 |
-| `stage.js` | 렌더러, 카메라, OrbitControls, 낮 조명 |
-| `assets.js` | GLB 로딩, 클레이 재질 변환, 묶음 GLB에서 꺼내기 |
-| `world.js` | 섬 위 배치, 밤 조명, 충돌 영역 |
-| `spots.js` | 그루터기 3개의 반응, hover·접근 판정, 이름표 |
-| `girl.js` | 키보드 조작 캐릭터 |
-| `dayNight.js` | 해·달 모빌, 하늘색과 조명 전환 |
-| `flag.js` | 펄럭이는 깃발 |
-| `bubble.js` | 캐릭터 머리 위 말풍선과 음악 서비스 아이콘, Click me 안내 |
-| `joystick.js` | 터치 기기용 가상 조이스틱 |
-| `calendar.js` | 공연 일정 달력 팝업 |
-| `groundGlow.js` | 바닥에 깔리는 둥근 빛 |
-| `config.js` | 링크, 하늘색 |
+| `main.ts` | 진입점. 로딩, 조립, 렌더 루프 |
+| `stage.ts` | 렌더러, 카메라, OrbitControls, 낮 조명 |
+| `assets.ts` | GLB 로딩, 클레이 재질 변환, 묶음 GLB에서 꺼내기 |
+| `world.ts` | 섬 위 배치, 밤 조명, 충돌 영역 |
+| `spots.ts` | 그루터기 3개의 반응, hover·접근 판정, 이름표 |
+| `girl.ts` | 키보드 조작 캐릭터 |
+| `dayNight.ts` | 해·달 모빌, 하늘색과 조명 전환 |
+| `flag.ts` | 펄럭이는 깃발 |
+| `bubble.ts` | 캐릭터 머리 위 말풍선과 음악 서비스 아이콘, Click me 안내 |
+| `joystick.ts` | 터치 기기용 가상 조이스틱 |
+| `calendar.ts` | 공연 일정 달력 팝업 |
+| `groundGlow.ts` | 바닥에 깔리는 둥근 빛 |
+| `shows.ts` | 구글 시트 CSV를 읽어 공연 일정으로 변환 |
+| `analytics.ts` | 방문·클릭 기록(PostHog) |
+| `types.ts` | 공통 타입(`Show`, `Spot` 등) |
+| `dom.ts` | 요소 찾기·캔버스 준비 도우미 |
+| `config.ts` | 링크, 하늘색 |
 
 **클레이 재질**
 - GLB의 재질은 색만 쓰고 이름을 기준으로 `MeshPhysicalMaterial` 하나씩으로 통합
@@ -131,7 +137,7 @@ NO_RENDER=1 ... # 확인용 렌더 생략
 
 **공연 일정 달력**
 - 가운데 그루터기의 탁상 달력을 누르면 스케치북 한 장이 뜸
-- 일정은 코드가 아니라 구글 스프레드시트에서 읽음. 사이트가 열릴 때 시트의 CSV 내보내기 주소를 받아 오므로 시트만 고치면 배포 없이 반영. 시트 주소는 `js/config.js` 의 `SHEET_ID`, 읽는 코드는 `js/shows.js`
+- 일정은 코드가 아니라 구글 스프레드시트에서 읽음. 사이트가 열릴 때 시트의 CSV 내보내기 주소를 받아 오므로 시트만 고치면 배포 없이 반영. 시트 주소는 `src/config.ts` 의 `SHEET_ID`, 읽는 코드는 `src/shows.ts`
 - 시트 열은 `날짜 | 시간 | 제목 | 장소 | 예매링크 | 굿즈링크`. 시트에 데이터 확인 규칙을 걸어 잘못된 날짜·시간(HH:MM)·주소는 입력 단계에서 거부
 - 시트를 못 읽으면 마지막으로 읽은 내용(localStorage)을 사용
 - 달력 아래에 오늘 이후 가장 가까운 공연의 날짜·제목·장소와 예매하기·굿즈 구매 버튼 표시. 공연이 있는 날짜를 누르면 그 공연 정보로 바뀜. 주소가 없는 버튼은 숨김
@@ -145,7 +151,7 @@ NO_RENDER=1 ... # 확인용 렌더 생략
 
 ## 방문 기록
 
-- 홍보 효과를 보기 위해 PostHog(개인 조직 `children_zone`, 프로젝트 `children-zone.me`)로 기록. 코드는 `js/analytics.js`
+- 홍보 효과를 보기 위해 PostHog(개인 조직 `children_zone`, 프로젝트 `children-zone.me`)로 기록. 코드는 `src/analytics.ts`
 - 쿠키 없이 하루 단위로 익명 집계. 화면 녹화·히트맵·자동 클릭 수집은 끔
 - 기록하는 것: 페이지 방문(유입 경로 포함), `outbound_click`(서비스 이름·누른 위치), `ticket_click`(공연 날짜·제목), `goods_click`, `calendar_open`, `bubble_open`
 - 채널별 링크에 `?from=insta` 같은 꼬리표를 붙이면 유입 경로로 남음
@@ -198,14 +204,14 @@ NO_RENDER=1 ... # 확인용 렌더 생략
 ### 남은 여지
 
 - 나무·풀·꽃은 지오메트리는 공유하지만 드로우 콜은 개별. `InstancedMesh` 로 묶으면 호출 수 감소
-- three.js와 Draco 디코더를 CDN에서 받음. 오프라인이나 배포 안정성을 위해서는 로컬 포함이 나음
+- 
 - 휴대폰 실기기에서의 성능은 측정하지 않음
 
 ## 배포
 
-- GitHub Pages로 `main` 브랜치 루트를 그대로 서비스. push하면 1분 안팎으로 반영
-- 커스텀 도메인 `children-zone.me` 연결. 저장소 루트의 `CNAME` 파일과 DNS의 A 레코드 4개(GitHub Pages 주소), `www` CNAME으로 구성
-- 경로를 모두 상대 경로로 써서 도메인 루트와 `github.io/clay-camp` 하위 경로 양쪽에서 동작
+- `main` 에 push하면 GitHub Actions(`.github/workflows/deploy.yml`)가 타입 검사·빌드 후 `dist/` 를 GitHub Pages에 올림. 2분 안팎으로 반영
+- 커스텀 도메인 `children-zone.me` 연결. `public/CNAME` 파일과 DNS의 A 레코드 4개(GitHub Pages 주소), `www` CNAME으로 구성
+- Vite `base: './'` 로 빌드해 경로가 모두 상대 경로. 모델·이미지·Draco 디코더는 `public/`
 
 ## 개발 도구
 

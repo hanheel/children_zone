@@ -1,9 +1,12 @@
 import { track } from './analytics.js';
 import * as THREE from 'three';
 import { MUSIC } from './config.js';
+import { $ } from './dom.js';
 
 /** 캐릭터 머리 위에 뜨는 말풍선. 안의 동그란 아이콘을 누르면 해당 음악 서비스가 열린다 */
-export function createBubble(camera) {
+export type Bubble = ReturnType<typeof createBubble>;
+
+export function createBubble(camera: THREE.Camera) {
   const el = document.createElement('div');
   el.id = 'bubble';
   MUSIC.forEach((m, i) => {
@@ -18,16 +21,17 @@ export function createBubble(camera) {
     img.alt = m.label;
     if (m.app) img.className = 'app';
     a.appendChild(img);
-    a.style.setProperty('--i', i);
+    a.style.setProperty('--i', String(i));
     el.appendChild(a);
   });
   document.body.appendChild(el);
 
   const v = new THREE.Vector3();
-  let anchor = null, lift = 0;
-  const tip = document.getElementById('tip');
-  const hints = [], notes = [];                       // 눌러 보라는 작은 말풍선들
-  const place = (node, obj, y) => {
+  let anchor: THREE.Object3D | null = null, lift = 0;
+  const tip = $(document, '#tip', HTMLElement);
+  interface Floating { node: HTMLElement; obj: THREE.Object3D; y: number }
+  const hints: (Floating & { done: boolean })[] = [], notes: (Floating & { on: boolean })[] = [];                       // 눌러 보라는 작은 말풍선들
+  const place = (node: HTMLElement, obj: THREE.Object3D, y: number) => {
     obj.getWorldPosition(v);
     v.y += y;
     v.project(camera);
@@ -41,7 +45,7 @@ export function createBubble(camera) {
   return {
     close,
     /** 누르면 켜고 끄는 글 말풍선 */
-    addNote(obj, y, text) {
+    addNote(obj: THREE.Object3D, y: number, text: string) {
       const node = document.createElement('div');
       node.className = 'note';
       node.textContent = text;
@@ -51,7 +55,7 @@ export function createBubble(camera) {
       return { toggle: () => { note.on = !note.on; }, close: () => { note.on = false; } };
     },
     /** 캐릭터 머리 위에 'Click me!' 를 띄운다. 그 캐릭터를 한 번 누르면 사라진다 */
-    addHint(obj, y) {
+    addHint(obj: THREE.Object3D, y: number) {
       const node = document.createElement('div');
       node.className = 'clickme';
       node.textContent = 'Click me!';
@@ -59,7 +63,7 @@ export function createBubble(camera) {
       hints.push({ node, obj, y, done: false });
     },
     /** 같은 캐릭터를 다시 누르면 닫힌다 */
-    toggle(obj, y) {
+    toggle(obj: THREE.Object3D, y: number) {
       if (anchor === obj) return close();
       track('bubble_open');
       const hint = hints.find(h => h.obj === obj);

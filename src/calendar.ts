@@ -1,9 +1,11 @@
 import { SHOWS } from './config.js';
 import { track } from './analytics.js';
+import { $ as find } from './dom.js';
+import type { Show } from './types.js';
 
 const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
-const pad = n => String(n).padStart(2, '0');
-const keyOf = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
+const pad = (n: number) => String(n).padStart(2, '0');
+const keyOf = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-${pad(d)}`;
 
 // 크레용 질감: 선을 삐뚤빼뚤하게 밀고(displace), 군데군데 덜 칠해진 것처럼 구멍을 낸다(grain)
 const DEFS = `
@@ -89,11 +91,13 @@ export function createCalendar() {
     </div>`;
   document.body.appendChild(root);
 
-  const $ = q => root.querySelector(q);
+  const $ = (q: string) => find(root, q, HTMLElement);
+  const $a = (q: string) => find(root, q, HTMLAnchorElement);
+  const buttons = (q: string) => [...root.querySelectorAll(q)].filter((b): b is HTMLButtonElement => b instanceof HTMLButtonElement);
   const title = $('h2'), grid = $('.cal-grid');
   const now = new Date();
   const today = keyOf(now.getFullYear(), now.getMonth(), now.getDate());
-  let shows = SHOWS, year = now.getFullYear(), month = now.getMonth(), picked = null, idx = 0;   // picked: 고른 날짜, idx: 카드에서 보고 있는 순서
+  let shows: Show[] = SHOWS, year = now.getFullYear(), month = now.getMonth(), picked: string | null = null, idx = 0;   // picked: 고른 날짜, idx: 카드에서 보고 있는 순서
 
   const sorted = () => [...shows].sort((a, b) => (a.date + (a.time ?? '')).localeCompare(b.date + (b.time ?? '')));
   /** 카드에서 넘겨 볼 공연들: 고른 날짜(없으면 오늘 이후 가장 가까운 공연 날짜)에 있는 공연을 시간 순으로 */
@@ -107,11 +111,11 @@ export function createCalendar() {
     const list = deck();
     idx = Math.min(Math.max(idx, 0), Math.max(list.length - 1, 0));
     const s = list[idx] ?? null;
-    grid.querySelectorAll('.cal-cell.show').forEach(c => c.classList.toggle('picked', c.dataset.date === picked));
+    grid.querySelectorAll<HTMLElement>('.cal-cell.show').forEach(c => c.classList.toggle('picked', c.dataset.date === picked));
     // 같은 날 공연이 여럿이면 카드 좌우 화살표로 넘기고, 제목 줄에 몇 번째인지 적는다
     $('.cal-next').classList.toggle('multi', list.length > 1);
     $('.cal-pn').textContent = list.length > 1 ? `${idx + 1} / ${list.length}` : '';
-    root.querySelectorAll('.cal-pg').forEach(b => { b.disabled = idx + Number(b.dataset.step) < 0 || idx + Number(b.dataset.step) >= list.length; });
+    buttons('.cal-pg').forEach(b => { b.disabled = idx + Number(b.dataset.step) < 0 || idx + Number(b.dataset.step) >= list.length; });
     const next = $('.cal-next');
     next.classList.toggle('empty', !s);
     $('.cal-tag').textContent = picked ? '선택한 날 공연' : '가장 가까운 공연';
@@ -120,9 +124,9 @@ export function createCalendar() {
       $('.cal-dday').textContent = '';
     } else {
       const d = new Date(`${s.date}T00:00:00`);
-      const left = Math.round((d - new Date(`${today}T00:00:00`)) / 86400000);
+      const left = Math.round((d.getTime() - new Date(`${today}T00:00:00`).getTime()) / 86400000);
       $('.cal-sm').textContent = `${d.getMonth() + 1}월`;
-      $('.cal-sd').textContent = d.getDate();
+      $('.cal-sd').textContent = String(d.getDate());
       $('.cal-sw').textContent = `${DAYS[d.getDay()]}요일`;
       $('.cal-dday').textContent = left === 0 ? 'D-DAY' : left > 0 ? `D-${left}` : '지난 공연';
       $('.cal-what').textContent = s.title;
@@ -132,9 +136,9 @@ export function createCalendar() {
       $('.cal-where').hidden = !s.place;
       $('.cal-meta').hidden = !s.time && !s.place;
     }
-    const link = (el, url) => { el.hidden = !url; if (url) el.href = url; else el.removeAttribute('href'); };
-    link($('.ticket'), s?.ticket);
-    link($('.goods'), s?.goods);
+    const link = (el: HTMLAnchorElement, url: string | undefined) => { el.hidden = !url; if (url) el.href = url; else el.removeAttribute('href'); };
+    link($a('.ticket'), s?.ticket);
+    link($a('.goods'), s?.goods);
     $('.cal-links').hidden = !s?.ticket && !s?.goods;
   }
 
@@ -142,26 +146,28 @@ export function createCalendar() {
     title.textContent = `${year}년 ${month + 1}월`;
     const first = new Date(year, month, 1).getDay(), days = new Date(year, month + 1, 0).getDate();
     const rows = Math.ceil((first + days) / 7);
-    const byDate = new Map();
+    const byDate = new Map<string, Show[]>();
     shows.forEach(s => byDate.set(s.date, [...(byDate.get(s.date) ?? []), s]));
 
     // 칸 사이 줄은 크레용 필터를 건 SVG 한 장으로 긋는다
     let lines = '';
     for (let c = 1; c < 7; c++) lines += `<line x1="${c * 100}" y1="6" x2="${c * 100}" y2="${rows * 100 - 6}"/>`;
     for (let r = 0; r <= rows; r++) lines += `<line x1="6" y1="${r * 100}" x2="694" y2="${r * 100}"/>`;
-    grid.style.setProperty('--rows', rows);
+    grid.style.setProperty('--rows', String(rows));
     grid.innerHTML = `<svg class="cal-lines" viewBox="0 0 700 ${rows * 100}" preserveAspectRatio="none" aria-hidden="true"><g filter="url(#crayon)">${lines}</g></svg>`;
     for (let i = 0; i < rows * 7; i++) {
       const d = i - first + 1;
-      const cell = document.createElement(d >= 1 && d <= days && byDate.has(keyOf(year, month, d)) ? 'button' : 'div');
+      const isShow = d >= 1 && d <= days && byDate.has(keyOf(year, month, d));
+      const cell = isShow ? document.createElement('button') : document.createElement('div');
+      if (cell instanceof HTMLButtonElement) cell.type = 'button';
       cell.className = 'cal-cell';
-      cell.style.setProperty('--i', i);
+      cell.style.setProperty('--i', String(i));
       if (d >= 1 && d <= days) {
         const k = keyOf(year, month, d), list = byDate.get(k);
         if (k === today) cell.classList.add('today');
         if (i % 7 === 0) cell.classList.add('sun');
         const num = document.createElement('b');
-        num.textContent = d;
+        num.textContent = String(d);
         cell.appendChild(num);
         if (k === today) {
           const tag = document.createElement('em');
@@ -170,10 +176,9 @@ export function createCalendar() {
         }
         if (list) {
           cell.classList.add('show');
-          cell.type = 'button';
           const name = document.createElement('small');
           const byTime = [...list].sort((a, b) => (a.time ?? '').localeCompare(b.time ?? ''));
-          name.textContent = byTime[0].title;
+          name.textContent = byTime[0]?.title ?? '';
           cell.appendChild(name);
           if (list.length > 1) {
             const more = document.createElement('i');
@@ -200,16 +205,16 @@ export function createCalendar() {
   // 좁은 화면에서는 달력을 줄이고 아래 공연 정보를 늘릴 수 있다
   const narrow = matchMedia('(max-width: 640px)');
   const page = $('.cal-page'), more = $('.cal-more');
-  function setExpanded(on) {
+  function setExpanded(on: boolean) {
     page.classList.toggle('expanded', on);
     more.setAttribute('aria-expanded', String(on));
-    more.querySelector('em').textContent = on ? '작게보기' : '크게보기';
+    find(more, 'em', HTMLElement).textContent = on ? '작게보기' : '크게보기';
   }
   more.addEventListener('click', () => setExpanded(!page.classList.contains('expanded')));
   narrow.addEventListener('change', e => { if (!e.matches) setExpanded(false); });
 
   // 예매·굿즈 버튼 클릭은 홍보 효과의 핵심 지표라 공연 정보와 함께 남긴다
-  root.querySelectorAll('.cal-pg').forEach(b => b.addEventListener('click', () => { idx += Number(b.dataset.step); renderNext(); }));
+  buttons('.cal-pg').forEach(b => b.addEventListener('click', () => { idx += Number(b.dataset.step); renderNext(); }));
 
   $('.ticket').addEventListener('click', () => {
     const s = current();
@@ -235,7 +240,7 @@ export function createCalendar() {
   }, true);
   root.addEventListener('click', e => { if (e.target === root) close(); });
   $('.cal-close').addEventListener('click', close);
-  root.querySelectorAll('.cal-nav').forEach(b => b.addEventListener('click', () => {
+  buttons('.cal-nav').forEach(b => b.addEventListener('click', () => {
     month += Number(b.dataset.step);
     if (month < 0) { month = 11; year--; }
     if (month > 11) { month = 0; year++; }
@@ -249,10 +254,13 @@ export function createCalendar() {
     close,
     get isOpen() { return root.classList.contains('on'); },
     /** 일정을 바꿔 다시 그린다. goto: 'YYYY-MM' 이면 그 달로 이동 */
-    setShows(next, goto) {
+    setShows(next: Show[], goto?: string) {
       shows = next;
       picked = null;
-      if (goto) { [year, month] = goto.split('-').map(Number); month--; }
+      if (goto) {
+        const [y, m] = goto.split('-').map(Number);
+        if (y && m) { year = y; month = m - 1; }
+      }
       render();
     },
   };

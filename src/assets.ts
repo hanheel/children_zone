@@ -1,17 +1,20 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
+import { ctx2d } from './dom.js';
 
-const FILES = ['island', 'camper', 'nature', 'campfire', 'gear', 'mobile', 'stump_film', 'stump_calendar', 'stump_camera', 'boy', 'girl', 'flower'];
+const FILES = ['island', 'camper', 'nature', 'campfire', 'gear', 'mobile', 'stump_film', 'stump_calendar', 'stump_camera', 'boy', 'girl', 'flower'] as const;
+export type AssetName = typeof FILES[number];
+export type Assets = Record<AssetName, THREE.Group>;
 
 // 손으로 주무른 듯한 미세 요철
 const clayBump = (() => {
   const s = 256, cv = document.createElement('canvas');
   cv.width = cv.height = s;
-  const g = cv.getContext('2d');
+  const g = ctx2d(cv);
   const lo = document.createElement('canvas');
   lo.width = lo.height = 32;
-  const lg = lo.getContext('2d');
+  const lg = ctx2d(lo);
   const id = lg.createImageData(32, 32);
   for (let i = 0; i < id.data.length; i += 4) {
     const v = 120 + Math.random() * 110;
@@ -22,7 +25,7 @@ const clayBump = (() => {
   const fine = g.getImageData(0, 0, s, s);
   for (let i = 0; i < fine.data.length; i += 4) {
     const n = (Math.random() - 0.5) * 22;
-    fine.data[i] += n; fine.data[i + 1] += n; fine.data[i + 2] += n;
+    for (let c = 0; c < 3; c++) fine.data[i + c] = (fine.data[i + c] ?? 0) + n;
   }
   g.putImageData(fine, 0, 0);
   const t = new THREE.CanvasTexture(cv);
@@ -32,13 +35,17 @@ const clayBump = (() => {
 })();
 
 /** 밤에 밝기를 조절하는 재질 모음 */
-export const glow = { window: null, lamp: null, star: null, moon: null, skin: [], bulbs: [], flames: [] };
+type Mat = THREE.MeshPhysicalMaterial;
+export const glow: { window: Mat | null; lamp: Mat | null; star: Mat | null; moon: Mat | null; skin: Mat[]; bulbs: Mat[]; flames: Mat[] } = {
+  window: null, lamp: null, star: null, moon: null, skin: [], bulbs: [], flames: [],
+};
 
-const cache = new Map();
-function clayMaterial(src, hasAO) {
+const cache = new Map<string, Mat>();
+function clayMaterial(src: { name: string; color: THREE.Color }, hasAO: boolean): Mat {
   const name = src.name.replace(/\.\d+$/, '');
   const key = name + (hasAO ? '|ao' : '');
-  if (cache.has(key)) return cache.get(key);
+  const hit = cache.get(key);
+  if (hit) return hit;
   const m = new THREE.MeshPhysicalMaterial({
     name, color: src.color.clone(), roughness: 0.86, metalness: 0,
     sheen: 0.25, sheenRoughness: 0.5, sheenColor: src.color.clone().lerp(new THREE.Color(0xffffff), 0.35),
@@ -58,9 +65,12 @@ function clayMaterial(src, hasAO) {
   return m;
 }
 
-function prepare(root, aoFloor = 0.5) {
+/** GLB 안 재질에서 색을 꺼낸다. 색이 있는 재질만 클레이 재질로 바꾼다 */
+const colorOf = (m: THREE.Material): THREE.Color | null => ('color' in m && m.color instanceof THREE.Color ? m.color : null);
+
+function prepare(root: THREE.Object3D, aoFloor = 0.5): void {
   root.traverse(o => {
-    if (!o.isMesh) return;
+    if (!(o instanceof THREE.Mesh)) return;
     o.castShadow = o.receiveShadow = true;
     const col = o.geometry.attributes.color;
     if (col) {                                   // 구운 AO를 부드럽게 눌러 틈새만 살짝 어둡게
@@ -69,31 +79,41 @@ function prepare(root, aoFloor = 0.5) {
         col.setXYZ(i, v, v, v);
       }
     }
-    o.material = clayMaterial(o.material, !!o.geometry.attributes.color);
-    const owner = o.parent?.isGroup && o.parent.name ? o.parent : o;
+    const src: THREE.Material | undefined = Array.isArray(o.material) ? o.material[0] : o.material;
+    const color = src && colorOf(src);
+    if (!src || !color) return;
+    o.material = clayMaterial({ name: src.name, color }, !!o.geometry.attributes.color);
+    const owner = o.parent instanceof THREE.Group && o.parent.name ? o.parent : o;
     if (/^bulb\d/.test(owner.name)) {
-      o.material = o.material.clone();
-      o.material.emissive = o.material.color.clone();
-      o.material.emissiveIntensity = 0;
-      glow.bulbs.push(o.material);
+      const bulb = clayMaterial({ name: src.name, color }, !!o.geometry.attributes.color).clone();
+      bulb.emissive = bulb.color.clone();
+      bulb.emissiveIntensity = 0;
+      o.material = bulb;
+      glow.bulbs.push(bulb);
     }
   });
 }
 
-export async function loadAssets() {
+export async function loadAssets(): Promise<Assets> {
   const loader = new GLTFLoader();
-  loader.setDRACOLoader(new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/libs/draco/gltf/'));
-  const out = {};
-  await Promise.all(FILES.map(async f => {
+  loader.setDRACOLoader(new DRACOLoader().setDecoderPath('./draco/'));
+  const loaded = await Promise.all(FILES.map(async f => {
     const g = await loader.loadAsync(`models/${f}.glb`);
-    prepare(g.scene, ['boy', 'girl', 'flower'].includes(f) ? 0.85 : 0.5);   // 얼굴이 모자 그늘로 칙칙해지지 않게
-    out[f] = g.scene;
+    prepare(g.scene, f === 'boy' || f === 'girl' || f === 'flower' ? 0.85 : 0.5);   // 얼굴이 모자 그늘로 칙칙해지지 않게
+    return [f, g.scene] as const;
   }));
-  return out;
+  return Object.fromEntries(loaded) as Assets;   // FILES 전부를 키로 채웠으므로 안전하다
+}
+
+/** 모델 안에서 이름으로 부품을 찾는다. 없으면 모델이 바뀐 것이라 바로 알 수 있게 오류를 낸다 */
+export function named(root: THREE.Object3D, n: string): THREE.Object3D {
+  const o = root.getObjectByName(n);
+  if (!o) throw new Error(`part not found: ${n}`);
+  return o;
 }
 
 /** 묶음 GLB에서 이름으로 꺼내 원점에 놓인 복제본을 돌려준다 */
-export function take(scene, name) {
+export function take(scene: THREE.Object3D, name: string): THREE.Object3D {
   const src = scene.getObjectByName(name);
   if (!src) throw new Error(`asset not found: ${name}`);
   const o = src.clone();
@@ -102,6 +122,6 @@ export function take(scene, name) {
 }
 
 /** 코드로 만드는 보조 부품용 클레이 재질 */
-export function clay(color, name = 'extra') {
+export function clay(color: number, name = 'extra'): Mat {
   return clayMaterial({ name: `${name}_${color.toString(16)}`, color: new THREE.Color(color) }, false);
 }

@@ -1,3 +1,5 @@
+import type { Show } from './types.js';
+
 // 그루터기 클릭 시 열 주소
 export const LINKS = {
   video: { url: 'https://www.youtube.com/@childrenzone_cso', label: 'YouTube' },
@@ -10,7 +12,7 @@ export const SHEET_ID = '1PO8WaGbrrHxZNHekv3xzkwy0vbQv9dEwz3fQretfyhQ';
 export const SHEET_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=0`;
 
 // 시트를 한 번도 읽지 못했을 때만 쓰는 값. 평소에는 시트 내용이 이 값을 대신한다
-export const SHOWS = [];
+export const SHOWS: Show[] = [];
 
 // 지붕 위 해바라기 인형을 눌렀을 때 뜨는 말풍선 문구
 export const NOTICE = '12/21 정오 인형 발매';
@@ -18,7 +20,9 @@ export const NOTICE = '12/21 정오 인형 발매';
 export const SKY = { day: 0xa9dcf5, night: 0x07070c };
 
 // 캐릭터 말풍선에 뜨는 음악 서비스. 아이콘은 각 서비스가 정한 색과 모양 그대로 쓴다(app: 앱 아이콘 형태의 이미지)
-export const MUSIC = [
+export interface MusicLink { label: string; icon: string; url: string; app?: boolean }
+
+export const MUSIC: MusicLink[] = [
   { label: '유튜브', icon: 'img/icons/youtube.svg', url: 'https://www.youtube.com/@childrenzone_cso' },
   { label: '스포티파이', icon: 'img/icons/spotify.svg', url: 'https://open.spotify.com/intl-ko/artist/2OdJuXkMIuC9orz4OrulDD' },
   { label: '멜론', icon: 'img/icons/melon.png', app: true, url: 'https://www.melon.com/artist/timeline.htm?artistId=5199956' },

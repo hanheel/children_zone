@@ -1,10 +1,11 @@
 import * as THREE from 'three';
+import { ctx2d } from './dom.js';
 
 /** 바닥에 깔리는 둥글고 은은한 빛. opacity로 세기를 조절한다 */
-export function groundGlow(radius, [r, g, b] = [255, 214, 150]) {
+export function groundGlow(radius: number, [r, g, b]: [number, number, number] = [255, 214, 150]): THREE.Mesh<THREE.CircleGeometry, THREE.MeshBasicMaterial> {
   const cv = document.createElement('canvas');
   cv.width = cv.height = 256;
-  const c = cv.getContext('2d');
+  const c = ctx2d(cv);
   const grad = c.createRadialGradient(128, 128, 0, 128, 128, 128);
   grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 1)`);
   grad.addColorStop(0.45, `rgba(${r}, ${g}, ${b}, 0.45)`);

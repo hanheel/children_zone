@@ -2,3 +2,5 @@ renders/
 __pycache__/
 .DS_Store
 _workspace/
+node_modules/
+dist/

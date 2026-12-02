@@ -1,15 +1,22 @@
 import * as THREE from 'three';
 import { groundGlow } from './groundGlow.js';
+import type { Obstacle, Seat } from './types.js';
 
-const KEYS = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
+const KEYS: Record<string, [number, number]> = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
 const SPEED = 4.6, ISLAND_R = 12.4, BODY_R = 0.55;
 
 /** 키보드로 걸어다니는 아이. 카메라가 보는 방향 기준으로 움직인다 */
-export function createGirl(world, model, { camera, obstacles, seats = [] }) {
+export type Girl = ReturnType<typeof createGirl>;
+
+export function createGirl(world: THREE.Object3D, model: THREE.Object3D, { camera, obstacles, seats = [] }: { camera: THREE.Camera; obstacles: Obstacle[]; seats?: Seat[] }) {
   const root = model;
   root.scale.setScalar(1.15);
   world.add(root);
-  const part = n => root.getObjectByName(n);
+  const part = (n: string) => {
+    const o = root.getObjectByName(n);
+    if (!o) throw new Error(`part not found: ${n}`);
+    return o;
+  };
   const head = part('gHead'), body = part('gBody');
   const armR = part('gArmR'), armL = part('gArmL'), legR = part('gLegR'), legL = part('gLegL');
   [armR, armL, legR, legL, head].forEach(o => o.rotation.set(0, 0, 0));
@@ -19,8 +26,8 @@ export function createGirl(world, model, { camera, obstacles, seats = [] }) {
   root.add(hit);
 
   const pos = new THREE.Vector2(1.6, 6.2);
-  const down = new Set();
-  addEventListener('keydown', e => { if (KEYS[e.code]) { down.add(e.code); e.preventDefault(); } });
+  const down = new Set<string>();
+  addEventListener('keydown', e => { if (e.code in KEYS) { down.add(e.code); e.preventDefault(); } });
   addEventListener('keyup', e => down.delete(e.code));
   addEventListener('blur', () => down.clear());
 
@@ -31,16 +38,16 @@ export function createGirl(world, model, { camera, obstacles, seats = [] }) {
   const stick = { x: 0, y: 0 };             // 터치 조이스틱 입력
   const fwd = new THREE.Vector3(), move = new THREE.Vector2();
   let facing = 0.3, walk = 0, phase = 0;
-  let seat = null, lastSeat = null, sit = 0, still = 0;      // 앉을 의자, 앉은 정도(0~1), 멈춰 있던 시간
+  let seat: Seat | null = null, lastSeat: Seat | null = null, sit = 0, still = 0;      // 앉을 의자, 앉은 정도(0~1), 멈춰 있던 시간
 
   return {
     pos, hit, head,
-    setStick(x, y) { stick.x = x; stick.y = y; },
-    update(dt, t, night = 0) {
+    setStick(x: number, y: number) { stick.x = x; stick.y = y; },
+    update(dt: number, t: number, night = 0) {
       aura.material.opacity = night * 0.3;
       aura.position.set(pos.x, 0.2, pos.y);
       let ix = 0, iz = 0;
-      down.forEach(c => { ix += KEYS[c][0]; iz += KEYS[c][1]; });
+      down.forEach(c => { const k = KEYS[c]; if (k) { ix += k[0]; iz += k[1]; } });
       if (Math.hypot(stick.x, stick.y) > 0.2) { ix += stick.x; iz += stick.y; }
       const moving = ix !== 0 || iz !== 0;
       if (moving) {

@@ -1,8 +1,10 @@
 import * as THREE from 'three';
-import { take, glow, clay } from './assets.js';
+import { take, glow, clay, named } from './assets.js';
 import { groundGlow } from './groundGlow.js';
+import type { Assets } from './assets.js';
+import type { Obstacle, Seat } from './types.js';
 
-const put = (parent, obj, x, z, ry = 0, s = 1, y = 0) => {
+const put = <T extends THREE.Object3D>(parent: THREE.Object3D, obj: T, x: number, z: number, ry = 0, s = 1, y = 0): T => {
   obj.position.set(x, y, z);
   obj.rotation.y = ry;
   obj.scale.setScalar(s);
@@ -11,7 +13,9 @@ const put = (parent, obj, x, z, ry = 0, s = 1, y = 0) => {
 };
 
 /** 섬 위에 캠핑장을 차린다. 좌표는 three 기준(x 오른쪽, z 앞) */
-export function buildWorld(world, A) {
+export type Camp = ReturnType<typeof buildWorld>;
+
+export function buildWorld(world: THREE.Object3D, A: Assets) {
   world.add(A.island);
 
   const camper = put(world, A.camper, -3.0, -5.4, 0.3, 1.2);
@@ -21,7 +25,7 @@ export function buildWorld(world, A) {
   flower.position.set(1.6, 4.02, 0.8);
   flower.scale.setScalar(1.25);
   camper.add(flower);
-  const flowerHead = flower.getObjectByName('fHead');
+  const flowerHead = named(flower, 'fHead');
   const flowerRot = flowerHead.rotation.clone();
   const flowerHit = new THREE.Mesh(new THREE.SphereGeometry(0.75, 12, 8), new THREE.MeshBasicMaterial({ visible: false }));
   flowerHit.position.y = 0.75;
@@ -33,7 +37,7 @@ export function buildWorld(world, A) {
 
   // 모닥불
   const fire = put(world, A.campfire, 0.6, 1.4, 0.4, 1.15);
-  const flames = ['flame0', 'flame1', 'flame2', 'flame3'].map(n => fire.getObjectByName(n));
+  const flames = ['flame0', 'flame1', 'flame2', 'flame3'].map(n => named(fire, n));
   const fireLight = new THREE.PointLight(0xff8a30, 0, 9, 1.8);
   const fireGlow = groundGlow(5.2, [255, 170, 80]);   // 모닥불 둘레 바닥을 둥글게 밝힌다
   fireGlow.position.set(0.6, 0.21, 1.4);
@@ -42,10 +46,10 @@ export function buildWorld(world, A) {
   world.add(fireLight);
 
   // 캠핑 소품
-  const G = n => take(A.gear, n);
+  const G = (n: string) => take(A.gear, n);
   // 기타 치는 아이: 모닥불 오른쪽 의자
   const boy = put(world, A.boy, 4.3, 1.0, -0.75, 1.2);
-  const boyHead = boy.getObjectByName('bHead'), strum = boy.getObjectByName('bStrum');
+  const boyHead = named(boy, 'bHead'), strum = named(boy, 'bStrum');
   const headRot = boyHead.rotation.clone(), strumRot = strum.rotation.clone();
   const boyHit = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 2.7, 12), new THREE.MeshBasicMaterial({ visible: false }));
   boyHit.position.y = 1.35;
@@ -70,7 +74,7 @@ export function buildWorld(world, A) {
 
   // 걸이식 랜턴: 갈고리 스탠드에 매달려 흔들리고, 누르면 낮/밤이 바뀐다
   const stand = new THREE.Group();
-  const hook = new THREE.CatmullRomCurve3([[0, 0, 0], [0, 2.6, 0], [0.05, 3.3, 0], [0.45, 3.75, 0], [0.95, 3.6, 0], [1.05, 3.25, 0]].map(p => new THREE.Vector3(...p)));
+  const hook = new THREE.CatmullRomCurve3(([[0, 0, 0], [0, 2.6, 0], [0.05, 3.3, 0], [0.45, 3.75, 0], [0.95, 3.6, 0], [1.05, 3.25, 0]] as const).map(([x, y, z]) => new THREE.Vector3(x, y, z)));
   const pole = new THREE.Mesh(new THREE.TubeGeometry(hook, 48, 0.075, 10), clay(0x4a4658, 'hook'));
   const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.14, 24), clay(0x4a4658, 'hook'));
   foot.position.y = 0.07;
@@ -92,8 +96,8 @@ export function buildWorld(world, A) {
   world.add(hangLight);
 
   // 숲
-  const N = n => take(A.nature, n);
-  const trees = [
+  const N = (n: string) => take(A.nature, n);
+  const trees: [string, number, number, number][] = [
     ['pineC', -9.6, -7.2, 1.0], ['pineA', -6.0, -10.6, 1.0], ['pineC', -0.4, -11.6, 1.05], ['pineB', 3.8, -10.4, 1.0],
     ['pineA', 7.4, -8.2, 1.05], ['pineC', 10.6, -4.2, 0.9], ['pineB', 11.4, 0.6, 0.95], ['pineD', 11.0, 4.0, 1.0],
     ['pineB', -11.6, -2.6, 1.0], ['pineA', -11.4, 2.4, 0.85], ['pineD', -10.6, 7.0, 1.1], ['pineD', -3.4, -11.9, 1.0],
@@ -101,7 +105,7 @@ export function buildWorld(world, A) {
   ];
   trees.forEach(([n, x, z, s], i) => put(world, N(n), x, z, i * 1.7, s));
 
-  const small = [
+  const small: [string, number, number, number][] = [
     ['bushA', -6.6, 8.6, 1], ['bushB', -9.6, 4.4, 1.1], ['bushA', 9.4, -0.8, 0.9], ['bushB', 7.4, 8.6, 1], ['bushB', -6.8, 1.2, 0.9],
     ['rockC', 10.6, 6.8, 0.8], ['rockA', 9.6, 7.8, 0.8], ['rockA', -8.8, 7.6, 0.9], ['rockB', -6.6, 9.4, 1], ['rockB', 6.4, 10.6, 1.2],
     ['rockA', -10.2, -4.6, 1], ['rockB', 1.8, -8.2, 1.2], ['rockC', -12.0, 5.0, 0.6],
@@ -118,7 +122,7 @@ export function buildWorld(world, A) {
   frontLight.position.set(0.5, 5.5, 11.5);
   world.add(frontLight);
 
-  const obstacles = [
+  const obstacles: Obstacle[] = [
     { x: 0.6, z: 1.4, r: 2.0 }, { x: 4.3, z: 1.0, r: 1.5 }, { x: 6.1, z: -0.4, r: 0.9 }, { x: -2.9, z: 1.2, r: 1.2 },
     { x: 5.0, z: -3.0, r: 1.5 }, { x: 7.6, z: -3.6, r: 0.9 }, { x: 8.0, z: 1.6, r: 0.6 }, { x: 10.2, z: 4.6, r: 0.6 },
     { x: -8.4, z: 5.6, r: 0.6 }, { x: -9.0, z: 0.2, r: 1.2 },
@@ -126,15 +130,17 @@ export function buildWorld(world, A) {
     ...trees.map(([, x, z, s]) => ({ x, z, r: 1.0 * s })),
   ];
 
+  // 앉을 수 있는 의자: 위치와 의자가 바라보는 방향(캐릭터 회전값)
+  const seats: Seat[] = [{ x: -2.9, z: 1.2, facing: Math.PI / 2 + 0.15, y: -0.1 }];
+
   return {
     obstacles,
     flower: { hit: flowerHit, head: flowerHead },
     boy: { hit: boyHit, head: boyHead, pos: new THREE.Vector2(4.3, 1.0) },
-    // 앉을 수 있는 의자: 위치와 의자가 바라보는 방향(캐릭터 회전값)
-    seats: [{ x: -2.9, z: 1.2, facing: Math.PI / 2 + 0.15, y: -0.1 }],
+    seats,
     hangingLantern: swing,
     lanternHit,
-    update(t, night) {
+    update(t: number, night: number) {
       flowerHead.rotation.z = flowerRot.z + Math.sin(t * 1.6) * 0.1;
       flowerLight.intensity = night * 6;
       frontLight.intensity = night * 34;
@@ -156,8 +162,8 @@ export function buildWorld(world, A) {
       windowLight.intensity = night * 34;
       glow.skin.forEach(m => { m.emissiveIntensity = night * 0.11; });
       doorLight.intensity = night * 14;
-      glow.window.emissiveIntensity = night * 1.5;
-      glow.lamp.emissiveIntensity = night * 2.4;
+      if (glow.window) glow.window.emissiveIntensity = night * 1.5;
+      if (glow.lamp) glow.lamp.emissiveIntensity = night * 2.4;
       glow.bulbs.forEach((m, i) => { m.emissiveIntensity = night * (1.6 + Math.sin(t * 2 + i * 1.3) * 0.5); });
     },
   };

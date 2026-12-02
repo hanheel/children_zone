@@ -1,6 +1,9 @@
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+
+export type Stage = ReturnType<typeof createStage>;
+export type Lights = Stage['lights'];
 
 export function createStage() {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
