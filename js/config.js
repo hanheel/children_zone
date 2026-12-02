@@ -11,7 +11,6 @@ export const SHEET_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}
 
 // 시트를 한 번도 읽지 못했을 때만 쓰는 값. 평소에는 시트 내용이 이 값을 대신한다
 export const SHOWS = [];
-export const GOODS_URL = '';
 
 // 지붕 위 해바라기 인형을 눌렀을 때 뜨는 말풍선 문구
 export const NOTICE = '12/21 정오 인형 발매';

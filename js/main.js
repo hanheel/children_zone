@@ -36,7 +36,7 @@ const bubble = createBubble(camera);
 const calendar = createCalendar();
 spots.find(s => s.key === 'calendar').onClick = () => calendar.open();
 // 시트가 연결돼 있으면 화면을 먼저 띄운 뒤 일정을 받아 달력에 채운다
-if (SHEET_CSV_URL) loadShows(SHEET_CSV_URL).then(data => { if (data) calendar.setShows(data.shows, null, data.goods); });
+if (SHEET_CSV_URL) loadShows(SHEET_CSV_URL).then(data => { if (data) calendar.setShows(data.shows); });
 // 지붕 위 인형을 누르면 발매 소식 말풍선이 뜬다
 const notice = bubble.addNote(camp.flower.head, 1.7, NOTICE);
 spots.push({ hit: camp.flower.hit, anchor: camp.flower.head, onClick: notice.toggle });

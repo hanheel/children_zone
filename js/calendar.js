@@ -1,4 +1,4 @@
-import { SHOWS, GOODS_URL } from './config.js';
+import { SHOWS } from './config.js';
 import { track } from './analytics.js';
 
 const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -90,7 +90,7 @@ export function createCalendar() {
   const title = $('h2'), grid = $('.cal-grid');
   const now = new Date();
   const today = keyOf(now.getFullYear(), now.getMonth(), now.getDate());
-  let shows = SHOWS, goods = GOODS_URL, year = now.getFullYear(), month = now.getMonth(), picked = null;
+  let shows = SHOWS, year = now.getFullYear(), month = now.getMonth(), picked = null;
 
   const sorted = () => [...shows].sort((a, b) => (a.date + (a.time ?? '')).localeCompare(b.date + (b.time ?? '')));
   /** 오늘 이후 가장 가까운 공연 */
@@ -121,8 +121,8 @@ export function createCalendar() {
     }
     const link = (el, url) => { el.hidden = !url; if (url) el.href = url; else el.removeAttribute('href'); };
     link($('.ticket'), s?.ticket);
-    link($('.goods'), goods);
-    $('.cal-links').hidden = !s?.ticket && !goods;
+    link($('.goods'), s?.goods);
+    $('.cal-links').hidden = !s?.ticket && !s?.goods;
   }
 
   function render() {
@@ -192,7 +192,10 @@ export function createCalendar() {
     const s = picked ?? nearest();
     track('ticket_click', { show_date: s?.date, show_title: s?.title, picked: !!picked });
   });
-  $('.goods').addEventListener('click', () => track('goods_click'));
+  $('.goods').addEventListener('click', () => {
+    const s = picked ?? nearest();
+    track('goods_click', { show_date: s?.date, show_title: s?.title });
+  });
 
   const close = () => {
     if (!root.classList.contains('on') || root.classList.contains('out')) return;
@@ -217,9 +220,8 @@ export function createCalendar() {
     close,
     get isOpen() { return root.classList.contains('on'); },
     /** 일정을 바꿔 다시 그린다. goto: 'YYYY-MM' 이면 그 달로 이동 */
-    setShows(next, goto, goodsUrl = goods) {
+    setShows(next, goto) {
       shows = next;
-      goods = goodsUrl;
       picked = null;
       if (goto) { [year, month] = goto.split('-').map(Number); month--; }
       render();

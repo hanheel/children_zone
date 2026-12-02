@@ -1,6 +1,6 @@
 // 구글 스프레드시트(웹에 게시한 CSV)에서 공연 일정을 읽어 온다
 // 시트 첫 줄은 제목 줄: 날짜 | 시간 | 제목 | 장소 | 예매링크 | 굿즈링크
-// 굿즈링크 열에서는 처음 나오는 주소 하나만 쓴다. 비어 있으면 굿즈 버튼이 나오지 않는다
+// 예매링크·굿즈링크는 그 줄의 공연에만 붙는다. 비어 있으면 그 공연에서는 버튼이 나오지 않는다
 
 const CACHE = 'clay-camp:shows';
 const COLS = {
@@ -56,18 +56,16 @@ function toTime(raw) {
 
 export function parseSheet(text) {
   const [head, ...rows] = parseCsv(text);
-  if (!head) return { shows: [], goods: '' };
+  if (!head) return { shows: [] };
   const idx = Object.fromEntries(Object.entries(COLS).map(([k, names]) => [k, head.findIndex(h => names.includes(h.replace(/\s/g, '').toLowerCase()))]));
   const get = (r, k) => (idx[k] >= 0 ? r[idx[k]] ?? '' : '');
   const shows = [];
-  let goods = '';
   for (const r of rows) {
-    goods ||= toUrl(get(r, 'goods'));
     const date = toDate(get(r, 'date')), title = get(r, 'title');
     if (!date || !title) continue;                 // 날짜나 제목이 없는 줄은 건너뛴다
-    shows.push({ date, title, time: toTime(get(r, 'time')), place: get(r, 'place'), ticket: toUrl(get(r, 'ticket')) });
+    shows.push({ date, title, time: toTime(get(r, 'time')), place: get(r, 'place'), ticket: toUrl(get(r, 'ticket')), goods: toUrl(get(r, 'goods')) });
   }
-  return { shows, goods };
+  return { shows };
 }
 
 /** 시트를 읽는다. 실패하면 마지막으로 읽어 둔 내용을, 그것도 없으면 null 을 돌려준다 */
