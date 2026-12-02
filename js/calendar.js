@@ -69,6 +69,7 @@ export function createCalendar() {
         <div class="cal-week">${DAYS.map(d => `<span>${d}</span>`).join('')}</div>
         <div class="cal-grid"></div>
         <section class="cal-next">
+          <button class="cal-more" type="button" aria-expanded="false"><span>▲</span><em>크게보기</em></button>
           <div class="cal-stamp" aria-hidden="true"><span class="cal-sm"></span><b class="cal-sd"></b><span class="cal-sw"></span></div>
           <div class="cal-info">
             <p class="cal-label"><span class="cal-tag"></span><span class="cal-dday"></span></p>
@@ -161,7 +162,11 @@ export function createCalendar() {
           cell.appendChild(name);
           cell.dataset.date = k;
           // 누른 날짜의 공연을 아래에 보여 준다. 같은 날짜를 다시 누르면 가장 가까운 공연으로 돌아간다
-          cell.addEventListener('click', () => { picked = picked === list[0] ? null : list[0]; renderNext(); });
+          cell.addEventListener('click', () => {
+            picked = picked === list[0] ? null : list[0];
+            renderNext();
+            if (picked && narrow.matches) setExpanded(true);   // 좁은 화면에서는 고른 공연을 바로 크게 보여 준다
+          });
         }
       }
       grid.appendChild(cell);
@@ -170,6 +175,17 @@ export function createCalendar() {
   }
 
   // 닫을 때는 떨어지는 움직임이 끝난 뒤에 숨긴다
+  // 좁은 화면에서는 달력을 줄이고 아래 공연 정보를 늘릴 수 있다
+  const narrow = matchMedia('(max-width: 640px)');
+  const page = $('.cal-page'), more = $('.cal-more');
+  function setExpanded(on) {
+    page.classList.toggle('expanded', on);
+    more.setAttribute('aria-expanded', String(on));
+    more.querySelector('em').textContent = on ? '작게보기' : '크게보기';
+  }
+  more.addEventListener('click', () => setExpanded(!page.classList.contains('expanded')));
+  narrow.addEventListener('change', e => { if (!e.matches) setExpanded(false); });
+
   const close = () => {
     if (!root.classList.contains('on') || root.classList.contains('out')) return;
     root.classList.add('out');
@@ -189,7 +205,7 @@ export function createCalendar() {
   render();
 
   return {
-    open() { picked = null; renderNext(); root.classList.remove('out'); root.classList.add('on'); },
+    open() { picked = null; setExpanded(false); renderNext(); root.classList.remove('out'); root.classList.add('on'); },
     close,
     get isOpen() { return root.classList.contains('on'); },
     /** 일정을 바꿔 다시 그린다. goto: 'YYYY-MM' 이면 그 달로 이동 */
