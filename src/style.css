@@ -45,7 +45,9 @@ body.night #hint kbd { border-color: rgba(255, 255, 255, .22); background: rgba(
 }
 .clickme::after { content: ''; position: absolute; left: 50%; bottom: -5px; width: 10px; height: 10px; margin-left: -5px; border-radius: 2px; background: #fffaf0; transform: rotate(45deg); box-shadow: 3px 3px 0 rgba(0, 0, 0, .14); }
 .clickme.on { opacity: 1; }
-@keyframes bob { 50% { translate: 0 -5px; } }
+/* translate 속성은 말풍선 위치에 쓰므로 까딱임은 transform 으로 준다 */
+@keyframes bob { 50% { transform: translate(-50%, calc(-100% - 5px)); } }
+#bubble, .clickme, .note { will-change: transform; }
 /* 터치 기기: 키 안내 대신 조이스틱 */
 body.touch #hint { display: none; }
 body.touch #tip.on { pointer-events: auto; }

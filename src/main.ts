@@ -62,13 +62,15 @@ renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
   world.position.y = Math.sin(t * 0.7) * 0.3;
   world.rotation.z = Math.sin(t * 0.5) * 0.006;
+  // 말풍선·이름표가 이번 프레임의 카메라 기준으로 놓이도록 카메라를 먼저 움직인다
+  controls.update();
+  camera.updateMatrixWorld();
   dayNight.update(dt, t);
   camp.update(t, dayNight.night);
   girl.update(dt, t, dayNight.night);
   flag.update(t);
   updateHover(dt, t);
   bubble.update();
-  controls.update();
   renderer.render(scene, camera);
 });
 // 화면 확인 스크립트(shot.mjs 등)가 장면을 조작할 때 쓰는 손잡이

@@ -31,13 +31,25 @@ export function createBubble(camera: THREE.Camera) {
   const tip = $(document, '#tip', HTMLElement);
   interface Floating { node: HTMLElement; obj: THREE.Object3D; y: number }
   const hints: (Floating & { done: boolean })[] = [], notes: (Floating & { on: boolean })[] = [];                       // 눌러 보라는 작은 말풍선들
+  // 크기는 프레임마다 재지 않고 기억해 둔다. 화면 크기가 바뀌거나 글꼴이 늦게 들어오면 다시 잰다
+  const sizes = new Map<HTMLElement, { w: number; h: number }>();
+  const forget = () => sizes.clear();
+  addEventListener('resize', forget);
+  document.fonts.addEventListener('loadingdone', forget);
   const place = (node: HTMLElement, obj: THREE.Object3D, y: number) => {
     obj.getWorldPosition(v);
     v.y += y;
     v.project(camera);
-    const half = node.offsetWidth / 2 + 10;
-    node.style.left = `${THREE.MathUtils.clamp((v.x * 0.5 + 0.5) * innerWidth, half, innerWidth - half)}px`;
-    node.style.top = `${Math.max(node.offsetHeight + 16, (-v.y * 0.5 + 0.5) * innerHeight)}px`;
+    let size = sizes.get(node);
+    if (!size) {
+      size = { w: node.offsetWidth, h: node.offsetHeight };
+      sizes.set(node, size);
+    }
+    const half = size.w / 2 + 10, dpr = devicePixelRatio;
+    const x = THREE.MathUtils.clamp((v.x * 0.5 + 0.5) * innerWidth, half, innerWidth - half);
+    const top = Math.max(size.h + 16, (-v.y * 0.5 + 0.5) * innerHeight);
+    // left·top 은 프레임마다 레이아웃을 다시 돌리므로 translate 로 옮긴다. 흐려지지 않게 기기 픽셀에 맞춘다
+    node.style.translate = `${Math.round(x * dpr) / dpr}px ${Math.round(top * dpr) / dpr}px`;
   };
   const close = () => { anchor = null; el.classList.remove('on'); };
   addEventListener('keydown', e => { if (e.code === 'Escape') close(); });
