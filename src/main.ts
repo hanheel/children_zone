@@ -58,8 +58,16 @@ const updateHover = setupHover({ renderer, camera, spots, tip: $(document, '#tip
 $(document, '#loading', HTMLElement).classList.add('done');
 
 const clock = new THREE.Clock();
+// 달력이 화면을 덮는 동안에는 장면을 그리지 않아 달력 애니메이션에 GPU를 내준다
+// 화면 크기가 바뀌면 캔버스가 지워지므로 그때만 한 장 다시 그린다
+let t = 0, stale = false;
+addEventListener('resize', () => { stale = true; });
+addEventListener('orientationchange', () => setTimeout(() => { stale = true; }, 400));
 renderer.setAnimationLoop(() => {
-  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (calendar.isOpen && !stale) return;
+  stale = false;
+  t += dt;   // 쉬는 동안 시간이 흐르지 않아야 다시 그릴 때 섬이 튀지 않는다
   world.position.y = Math.sin(t * 0.7) * 0.3;
   world.rotation.z = Math.sin(t * 0.5) * 0.006;
   // 말풍선·이름표가 이번 프레임의 카메라 기준으로 놓이도록 카메라를 먼저 움직인다
