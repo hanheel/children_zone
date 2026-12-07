@@ -192,7 +192,6 @@ export function createCalendar() {
             picked = picked === k ? null : k;
             idx = 0;
             renderNext();
-            if (picked && narrow.matches) setExpanded(true);   // 좁은 화면에서는 고른 공연을 바로 크게 보여 준다
           });
         }
       }
