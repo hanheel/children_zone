@@ -7,6 +7,32 @@ const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
 const pad = (n: number) => String(n).padStart(2, '0');
 const keyOf = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-${pad(d)}`;
 
+// 격자선은 크레용 필터 대신 좌표를 직접 흔들어 긋는다
+// 필터를 걸면 크게보기로 격자 높이가 바뀌는 동안 프레임마다 필터를 다시 계산해 버벅인다
+const jitter = (n: number) => {
+  const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return (s - Math.floor(s)) * 2 - 1;
+};
+/** a에서 b까지 손으로 그은 듯 조금씩 흔들리는 선. seed가 같으면 같은 모양이다 */
+function wobbly(a: [number, number], b: [number, number], seed: number) {
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(2, Math.round(len / 50));
+  const nx = -(b[1] - a[1]) / len, ny = (b[0] - a[0]) / len;   // 선에 수직인 방향
+  const pts = Array.from({ length: n + 1 }, (_, i): [number, number] => {
+    const k = i / n, off = jitter(seed * 31 + i) * 2.5;
+    return [a[0] + (b[0] - a[0]) * k + nx * off, a[1] + (b[1] - a[1]) * k + ny * off];
+  });
+  // 점들을 꺾지 않고 부드럽게 잇는다: 각 점을 조절점으로, 점 사이 가운데를 지나는 곡선
+  const f = (v: number) => v.toFixed(1);
+  let d = '';
+  pts.forEach(([x, y], i) => {
+    const next = pts[i + 1];
+    if (i === 0) d += `M${f(x)} ${f(y)}`;
+    else if (next) d += `Q${f(x)} ${f(y)} ${f((x + next[0]) / 2)} ${f((y + next[1]) / 2)}`;
+    else d += `L${f(x)} ${f(y)}`;
+  });
+  return `<path d="${d}"/>`;
+}
+
 // 크레용 질감: 선을 삐뚤빼뚤하게 밀고(displace), 군데군데 덜 칠해진 것처럼 구멍을 낸다(grain)
 const DEFS = `
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -149,19 +175,27 @@ export function createCalendar() {
     const byDate = new Map<string, Show[]>();
     shows.forEach(s => byDate.set(s.date, [...(byDate.get(s.date) ?? []), s]));
 
-    // 칸 사이 줄은 크레용 필터를 건 SVG 한 장으로 긋는다
+    // 칸 사이 줄은 SVG 한 장으로 긋는다. 달마다 흔들림이 조금씩 다르다
+    const base = (year * 12 + month) * 20;
     let lines = '';
-    for (let c = 1; c < 7; c++) lines += `<line x1="${c * 100}" y1="6" x2="${c * 100}" y2="${rows * 100 - 6}"/>`;
-    for (let r = 0; r <= rows; r++) lines += `<line x1="6" y1="${r * 100}" x2="694" y2="${r * 100}"/>`;
+    for (let c = 1; c < 7; c++) lines += wobbly([c * 100, 6], [c * 100, rows * 100 - 6], base + c);
+    for (let r = 0; r <= rows; r++) lines += wobbly([6, r * 100], [694, r * 100], base + 7 + r);
     grid.style.setProperty('--rows', String(rows));
-    grid.innerHTML = `<svg class="cal-lines" viewBox="0 0 700 ${rows * 100}" preserveAspectRatio="none" aria-hidden="true"><g filter="url(#crayon)">${lines}</g></svg>`;
+    grid.innerHTML = `<svg class="cal-lines" viewBox="0 0 700 ${rows * 100}" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>`;
+    // 등장 애니메이션은 칸이 아니라 주 단위로 건다. 칸마다 걸면 합성 레이어가 칸 수만큼 생긴다
+    let row: HTMLElement | undefined;
     for (let i = 0; i < rows * 7; i++) {
+      if (i % 7 === 0) {
+        row = document.createElement('div');
+        row.className = 'cal-row';
+        row.style.setProperty('--i', String(i / 7));
+        grid.appendChild(row);
+      }
       const d = i - first + 1;
       const isShow = d >= 1 && d <= days && byDate.has(keyOf(year, month, d));
       const cell = isShow ? document.createElement('button') : document.createElement('div');
       if (cell instanceof HTMLButtonElement) cell.type = 'button';
       cell.className = 'cal-cell';
-      cell.style.setProperty('--i', String(i));
       if (d >= 1 && d <= days) {
         const k = keyOf(year, month, d), list = byDate.get(k);
         if (k === today) cell.classList.add('today');
@@ -195,7 +229,7 @@ export function createCalendar() {
           });
         }
       }
-      grid.appendChild(cell);
+      row?.appendChild(cell);
     }
     renderNext();
   }

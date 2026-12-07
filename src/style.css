@@ -89,11 +89,11 @@ body.night #github img { filter: invert(1); }
   25% { transform: translateY(-12px) rotate(-1.5deg); }
   100% { transform: translateY(80vh) rotate(9deg) scale(.88); }
 }
-/* 요일과 날짜 칸은 종이가 자리 잡은 뒤 순서대로 나타난다 */
-#cal.on:not(.out) .cal-cell, #cal.on:not(.out) .cal-next { animation: cal-pop .3s ease-out both; animation-delay: calc(.3s + var(--i, 0) * 9ms); }
+/* 날짜 칸은 종이가 자리 잡은 뒤 한 주씩 순서대로 나타난다 */
+#cal.on:not(.out) .cal-row, #cal.on:not(.out) .cal-next { animation: cal-pop .3s ease-out both; animation-delay: calc(.3s + var(--i, 0) * 60ms); }
 #cal.on:not(.out) .cal-next { animation-delay: .62s; }
 @keyframes cal-pop { from { opacity: 0; transform: translateY(8px); } }
-@media (prefers-reduced-motion: reduce) { #cal.on .cal-book, #cal.on.out .cal-book, #cal .cal-cell, #cal .cal-next { animation-duration: .01s; animation-delay: 0s; } }
+@media (prefers-reduced-motion: reduce) { #cal.on .cal-book, #cal.on.out .cal-book, #cal .cal-row, #cal .cal-next { animation-duration: .01s; animation-delay: 0s; } }
 /* 스프링 제본: 구멍 한 줄과 그 위로 넘어가는 철사 고리 */
 .cal-rings { position: absolute; left: 14px; right: 14px; top: -13px; height: 40px; pointer-events: none;
   background: radial-gradient(ellipse 4.5px 14px at 50% 13px, #b9b6c0 98%, transparent) 0 0 / 34px 100% repeat-x, radial-gradient(circle at 50% 28px, #3a3540 6px, transparent 7px) 0 0 / 34px 100% repeat-x; }
@@ -106,13 +106,14 @@ body.night #github img { filter: invert(1); }
 .cal-head h2 { margin: 0; min-width: 7em; text-align: center; font-size: 38px; font-weight: 700; letter-spacing: .5px; }
 .cal-nav { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: #111; font: 700 38px/1 'Gaegu', sans-serif; cursor: pointer; }
 .cal-nav:hover, .cal-close:hover { background: rgba(0, 0, 0, .07); border-radius: 50%; }
-.cal-week, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+.cal-week, .cal-row { display: grid; grid-template-columns: repeat(7, 1fr); }
+.cal-row { min-height: 0; grid-template-rows: minmax(0, 1fr); }
 .cal-week span { padding: 2px 0 6px; text-align: center; font-size: 22px; font-weight: 700; }
 .cal-week span:first-child { color: #d9382c; }
-.cal-grid { position: relative; flex: 1 1 calc(var(--rows) * 30px); min-height: 0; grid-template-rows: repeat(var(--rows), minmax(30px, 1fr)); transition: flex-grow .35s cubic-bezier(.3, 1.2, .5, 1); }
+.cal-grid { position: relative; display: grid; flex: 1 1 calc(var(--rows) * 30px); min-height: 0; grid-template-rows: repeat(var(--rows), minmax(30px, 1fr)); transition: flex-grow .35s cubic-bezier(.3, 1.2, .5, 1); }
 .cal-more { display: none; }
 .cal-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.cal-lines line { stroke: #8fb4e8; stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.cal-lines path { fill: none; stroke: #8fb4e8; stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .cal-cell { position: relative; min-width: 0; padding: 6px 4px 4px 10px; border: 0; background: none; color: inherit; font: inherit; text-align: left; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 button.cal-cell { cursor: pointer; }
 .cal-cell b { position: relative; z-index: 1; font-size: 26px; font-weight: 700; line-height: 1; }
