@@ -84,7 +84,7 @@ export function createGuestbook({ target, onFly, onLand, onOpen }: GuestbookOpts
       </div>
       <div class="gb-stage">
         <div class="gb-sheet">
-          <label class="gb-l" for="gb-name">이름 <small>(안 적으면 이 별명으로)</small></label>
+          <label class="gb-l" for="gb-name">이름</label>
           <input id="gb-name" maxlength="${LIMIT.name}" enterkeyhint="next">
           <label class="gb-l" for="gb-text">남길 말</label>
           <textarea id="gb-text" maxlength="${LIMIT.text}" placeholder="공연 잘 보고 갑니다!"></textarea>
