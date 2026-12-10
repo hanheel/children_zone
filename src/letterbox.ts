@@ -18,20 +18,24 @@ export function createLetterbox({ onOpen }: { onOpen?: () => void } = {}) {
     <section class="lb-box" role="dialog" aria-modal="true" aria-labelledby="lb-h">
       <button class="lb-close" type="button" aria-label="닫기">×</button>
       <h2 id="lb-h"><span class="lb-t">우편함</span> <span class="lb-n"></span></h2>
-      <form class="lb-key" hidden autocomplete="off">
-        <input type="password" id="lb-key" placeholder="작가 열쇠" aria-label="작가 열쇠" autocomplete="off">
-        <button type="submit">열기</button>
-        <span class="lb-key-msg" aria-live="polite"></span>
-      </form>
+
       <ol class="lb-list"></ol>
       <p class="lb-empty" hidden>아직 꽂힌 꽃이 없어요.<br>색종이 그루터기를 눌러 첫 편지를 남겨 주세요.</p>
       <nav class="lb-pages" aria-label="쪽 넘기기"></nav>
-    </section>`;
+    </section>
+    <div class="lb-keypop" hidden>
+      <form class="lb-key" autocomplete="off" role="dialog" aria-label="작가 열쇠로 비밀 편지 열기">
+        <p class="lb-key-t">비밀 편지 열기</p>
+        <input type="password" id="lb-key" placeholder="작가 열쇠" aria-label="작가 열쇠" autocomplete="off">
+        <span class="lb-key-msg" aria-live="polite"></span>
+        <div class="lb-key-row"><button type="button" class="lb-key-cancel">닫기</button><button type="submit">열기</button></div>
+      </form>
+    </div>`;
   document.body.appendChild(root);
   const list = find(root, '.lb-list', HTMLOListElement), pages = find(root, '.lb-pages', HTMLElement);
   const n = find(root, '.lb-n', HTMLElement), empty = find(root, '.lb-empty', HTMLElement), title = find(root, '.lb-t', HTMLElement);
   let letters: Letter[] = [], page = 0, open = false;
-  // 작가 열쇠로 연 비밀 편지(id → 이름·내용이 있는 글). 이 탭을 닫으면 잊는다
+  // 작가 열쇠로 연 비밀 편지(id → 이름·내용이 있는 글). 한 번 맞는 열쇠를 넣으면 이 기기에서는 다음부터 저절로 열린다
   const opened = new Map<string, Letter>();
   const KEY = 'clay-camp:artist-key';
 
@@ -100,36 +104,41 @@ export function createLetterbox({ onOpen }: { onOpen?: () => void } = {}) {
   });
 
   // 작가 열쇠: 잠긴 비밀 편지를 누르면 열쇠 칸이 나온다
-  const keyForm = find(root, '.lb-key', HTMLFormElement), keyIn = find(root, '#lb-key', HTMLInputElement), keyMsg = find(root, '.lb-key-msg', HTMLElement);
+  // 작가 열쇠 창은 잠긴 비밀 편지를 눌렀을 때만 작은 팝업으로 뜬다
+  const keyPop = find(root, '.lb-keypop', HTMLElement), keyForm = find(root, '.lb-key', HTMLFormElement);
+  const keyIn = find(root, '#lb-key', HTMLInputElement), keyMsg = find(root, '.lb-key-msg', HTMLElement);
+  const hideKey = () => { keyPop.hidden = true; keyIn.value = ''; keyMsg.textContent = ''; };
   list.addEventListener('click', e => {
     const card = e.target instanceof Element ? e.target.closest('.lb-card.secret') : null;
     if (!card) return;
-    keyForm.hidden = false;
+    keyPop.hidden = false;
     keyMsg.textContent = '';
-    keyIn.focus({ preventScroll: true });
+    setTimeout(() => keyIn.focus({ preventScroll: true }), 50);
   });
+  find(root, '.lb-key-cancel', HTMLButtonElement).addEventListener('click', hideKey);
+  keyPop.addEventListener('pointerdown', e => { if (e.target === keyPop) hideKey(); });
   const unlock = async (key: string, quiet = false) => {
     keyMsg.textContent = quiet ? '' : '여는 중…';
     const res = await openSecrets(key);
     if (Array.isArray(res)) {
       res.filter(l => l.secret).forEach(l => opened.set(l.id, l));
-      try { sessionStorage.setItem(KEY, key); } catch { /* 저장이 막혀도 이번에는 열린다 */ }
-      keyForm.hidden = true;
+      try { localStorage.setItem(KEY, key); } catch { /* 저장이 막혀도 이번에는 열린다 */ }
+      hideKey();
       keyMsg.textContent = '';
       render();
       return;
     }
-    try { sessionStorage.removeItem(KEY); } catch { /* 무시 */ }
+    if (quiet) { try { localStorage.removeItem(KEY); } catch { /* 무시 */ } }
     if (!quiet) keyMsg.textContent = res === 'locked' ? '잠시 뒤에 다시 해 주세요' : res === 'offline' ? '시트에 연결되어 있지 않아요' : '열쇠가 맞지 않아요';
   };
   keyForm.addEventListener('submit', e => { e.preventDefault(); if (keyIn.value) void unlock(keyIn.value); keyIn.value = ''; });
 
-  const close = () => { open = false; root.classList.remove('on'); keyForm.hidden = true; keyMsg.textContent = ''; };
+  const close = () => { open = false; root.classList.remove('on'); hideKey(); };
   find(root, '.lb-close', HTMLButtonElement).addEventListener('click', close);
   root.addEventListener('pointerdown', e => { if (e.target === root) close(); });
   addEventListener('keydown', e => {
     if (!open) return;
-    if (e.key === 'Escape') close();
+    if (e.key === 'Escape') { if (!keyPop.hidden) hideKey(); else close(); }
     if (e.target instanceof HTMLInputElement) return;
     if (e.key === 'ArrowLeft' && page > 0) { page--; render(); }
     if (e.key === 'ArrowRight' && (page + 1) * PER < letters.length) { page++; render(); }
@@ -148,7 +157,7 @@ export function createLetterbox({ onOpen }: { onOpen?: () => void } = {}) {
       root.classList.add('on');
       // 이 탭에서 이미 열쇠를 넣었으면 새로 들어온 비밀 편지도 바로 연다
       let saved = '';
-      try { saved = sessionStorage.getItem(KEY) ?? ''; } catch { /* 무시 */ }
+      try { saved = localStorage.getItem(KEY) ?? ''; } catch { /* 무시 */ }
       if (saved && letters.some(l => l.secret && !opened.has(l.id))) void unlock(saved, true);
     },
     get isOpen() { return open; },
