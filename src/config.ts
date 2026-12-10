@@ -15,7 +15,7 @@ export const SHEET_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}
 export const SHOWS: Show[] = [];
 
 // 방명록 저장소: 구글 시트에 붙인 Apps Script 웹 앱 주소(apps-script/Code.gs). 비어 있으면 이 브라우저에만 저장한다
-export const GUESTBOOK_URL = '';
+export const GUESTBOOK_URL = 'https://script.google.com/macros/s/AKfycbx2DhZzTD3506tBqsfXvn33manNnFMu9hw17z9cG2SyCpTl6D5TUZQ2XH5N0-qDdEDsTA/exec';
 // 꽃밭에 꽃이 몇 송이 들어가면 가득 찬 것으로 보고 나무로 옮기는지. 꽃밭 자리 수(garden.ts)와 Apps Script 의 CAPACITY 와 같아야 한다
 export const GARDEN_CAPACITY = 75;
 
