@@ -306,9 +306,9 @@ body.night #gb.folding:not(.flying) { background: rgba(96, 90, 116, .92); }
 .lb-text { margin: 0; font-size: 19px; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .lb-card.secret .lb-text { display: block; overflow: visible; }
 /* 편지 전문: 색종이 한 장을 크게 */
-.lb-read { position: fixed; inset: 0; z-index: 3; display: grid; grid-template-columns: minmax(0, 440px); justify-content: center; align-content: center; padding: 16px; background: rgba(20, 20, 30, .35); }
+.lb-read { position: fixed; inset: 0; z-index: 3; display: grid; grid-template-columns: minmax(0, min(440px, calc(100dvh - 64px))); justify-content: center; align-content: center; padding: 16px; background: rgba(20, 20, 30, .35); }
 .lb-read[hidden] { display: none; }
-.lb-paper { position: relative; padding: 26px 26px 30px; border-radius: 4px; background-color: var(--pc); color: #2c2420; box-shadow: 0 3px 0 rgba(0, 0, 0, .1), 6px 14px 28px rgba(0, 0, 0, .3); transform: rotate(-1deg); animation: gb-in .35s cubic-bezier(.25, 1.4, .5, 1) both; }
+.lb-paper { position: relative; aspect-ratio: 1; box-sizing: border-box; overflow-y: auto; display: flex; flex-direction: column; padding: 26px 26px 30px; border-radius: 4px; background-color: var(--pc); color: #2c2420; box-shadow: 0 3px 0 rgba(0, 0, 0, .1), 6px 14px 28px rgba(0, 0, 0, .3); transform: rotate(-1deg); animation: gb-in .35s cubic-bezier(.25, 1.4, .5, 1) both; }
 .lb-paper-who { margin: 0 0 14px; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-right: 34px; }
 .lb-paper-who b { font: 22px/1.2 'Jua', sans-serif; font-weight: 400; overflow-wrap: anywhere; }
 .lb-paper-who small { flex: none; font-size: 17px; color: rgba(44, 36, 32, .6); }
