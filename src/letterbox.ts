@@ -23,6 +23,13 @@ export function createLetterbox({ onOpen }: { onOpen?: () => void } = {}) {
       <p class="lb-empty" hidden>아직 꽂힌 꽃이 없어요.<br>색종이 그루터기를 눌러 첫 편지를 남겨 주세요.</p>
       <nav class="lb-pages" aria-label="쪽 넘기기"></nav>
     </section>
+    <div class="lb-read" hidden>
+      <article class="lb-paper" role="dialog" aria-modal="true" aria-label="편지 전문">
+        <button class="lb-read-close" type="button" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <p class="lb-paper-who"><b></b><small></small></p>
+        <p class="lb-paper-text"></p>
+      </article>
+    </div>
     <div class="lb-keypop" hidden>
       <form class="lb-key" autocomplete="off" role="dialog" aria-label="작가 열쇠로 비밀 편지 열기">
         <p class="lb-key-t">비밀 편지 열기</p>
@@ -43,6 +50,7 @@ export function createLetterbox({ onOpen }: { onOpen?: () => void } = {}) {
   const openedCard = (l: Letter, i: number) => {
     const li = document.createElement('li');
     li.className = 'lb-card opened';
+    li.dataset.id = l.id;
     li.style.setProperty('--pc', PAPER[l.color]?.hex ?? '#fff');
     li.style.setProperty('--tilt', `${((page * PER + i) * 37 % 7 - 3) * 0.5}deg`);
     const head = document.createElement('p');
@@ -73,6 +81,7 @@ export function createLetterbox({ onOpen }: { onOpen?: () => void } = {}) {
       const full = l.secret ? opened.get(l.id) : undefined;
       if (full) return openedCard(full, i);
       li.className = `lb-card${l.secret ? ' secret' : ''}`;
+      li.dataset.id = l.id;
       li.style.setProperty('--pc', PAPER[l.color]?.hex ?? '#fff');
       li.style.setProperty('--tilt', `${((page * PER + i) * 37 % 7 - 3) * 0.5}deg`);
       const head = document.createElement('p');
@@ -108,8 +117,29 @@ export function createLetterbox({ onOpen }: { onOpen?: () => void } = {}) {
   const keyPop = find(root, '.lb-keypop', HTMLElement), keyForm = find(root, '.lb-key', HTMLFormElement);
   const keyIn = find(root, '#lb-key', HTMLInputElement), keyMsg = find(root, '.lb-key-msg', HTMLElement);
   const hideKey = () => { keyPop.hidden = true; keyIn.value = ''; keyMsg.textContent = ''; };
+  // 편지를 누르면 크게 펼쳐 전문을 보여 준다
+  const read = find(root, '.lb-read', HTMLElement), paper = find(root, '.lb-paper', HTMLElement);
+  const hideRead = () => { read.hidden = true; };
+  const showRead = (l: Letter) => {
+    paper.style.setProperty('--pc', PAPER[l.color]?.hex ?? '#fff');
+    const [who, text] = [find(paper, '.lb-paper-who', HTMLElement), find(paper, '.lb-paper-text', HTMLElement)];
+    const [b, small] = [who.querySelector('b'), who.querySelector('small')];
+    if (b) b.textContent = l.name;
+    if (small) small.textContent = dateOf(l.at);
+    text.textContent = l.text;
+    read.hidden = false;
+  };
+  find(root, '.lb-read-close', HTMLButtonElement).addEventListener('click', hideRead);
+  read.addEventListener('pointerdown', e => { if (e.target === read) hideRead(); });
   list.addEventListener('click', e => {
-    const card = e.target instanceof Element ? e.target.closest('.lb-card.secret') : null;
+    const any = e.target instanceof Element ? e.target.closest<HTMLElement>('.lb-card') : null;
+    if (any && !any.classList.contains('secret')) {
+      const id = any.dataset.id ?? '';
+      const l = opened.get(id) ?? letters.find(x => x.id === id);
+      if (l) showRead(l);
+      return;
+    }
+    const card = any;
     if (!card) return;
     keyPop.hidden = false;
     keyMsg.textContent = '';
@@ -137,12 +167,12 @@ export function createLetterbox({ onOpen }: { onOpen?: () => void } = {}) {
   };
   keyForm.addEventListener('submit', e => { e.preventDefault(); if (keyIn.value && !openBtn.disabled) void unlock(keyIn.value); });
 
-  const close = () => { open = false; root.classList.remove('on'); hideKey(); };
+  const close = () => { open = false; root.classList.remove('on'); hideKey(); read.hidden = true; };
   find(root, '.lb-close', HTMLButtonElement).addEventListener('click', close);
   root.addEventListener('pointerdown', e => { if (e.target === root) close(); });
   addEventListener('keydown', e => {
     if (!open) return;
-    if (e.key === 'Escape') { if (!keyPop.hidden) hideKey(); else close(); }
+    if (e.key === 'Escape') { if (!read.hidden) hideRead(); else if (!keyPop.hidden) hideKey(); else close(); }
     if (e.target instanceof HTMLInputElement) return;
     if (e.key === 'ArrowLeft' && page > 0) { page--; render(); }
     if (e.key === 'ArrowRight' && (page + 1) * PER < letters.length) { page++; render(); }

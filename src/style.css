@@ -301,7 +301,20 @@ body.night #gb.folding:not(.flying) { background: rgba(96, 90, 116, .92); }
 .lb-card.secret .lb-who b { white-space: nowrap; }
 .lb-who b { font: 17px/1.2 'Jua', sans-serif; font-weight: 400; overflow-wrap: anywhere; }
 .lb-who small { flex: none; font-size: 15px; color: rgba(44, 36, 32, .6); }
-.lb-text { margin: 0; font-size: 20px; line-height: 1.25; overflow-wrap: anywhere; }
+.lb-card { cursor: pointer; }
+/* 카드에서는 네 줄까지만, 단어 단위로 끊어 읽기 쉽게. 전문은 눌러서 본다 */
+.lb-text { margin: 0; font-size: 19px; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.lb-card.secret .lb-text { display: block; overflow: visible; }
+/* 편지 전문: 색종이 한 장을 크게 */
+.lb-read { position: fixed; inset: 0; z-index: 3; display: grid; grid-template-columns: minmax(0, 440px); justify-content: center; align-content: center; padding: 16px; background: rgba(20, 20, 30, .35); }
+.lb-read[hidden] { display: none; }
+.lb-paper { position: relative; padding: 26px 26px 30px; border-radius: 4px; background-color: var(--pc); color: #2c2420; box-shadow: 0 3px 0 rgba(0, 0, 0, .1), 6px 14px 28px rgba(0, 0, 0, .3); transform: rotate(-1deg); animation: gb-in .35s cubic-bezier(.25, 1.4, .5, 1) both; }
+.lb-paper-who { margin: 0 0 14px; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-right: 34px; }
+.lb-paper-who b { font: 22px/1.2 'Jua', sans-serif; font-weight: 400; overflow-wrap: anywhere; }
+.lb-paper-who small { flex: none; font-size: 17px; color: rgba(44, 36, 32, .6); }
+.lb-paper-text { margin: 0; font-size: 25px; line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; white-space: pre-wrap; }
+.lb-read-close { position: absolute; right: 10px; top: 10px; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .55); color: #2c2420; display: grid; place-items: center; cursor: pointer; }
+.lb-read-close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
 .lb-card.secret .lb-text { position: relative; }
 /* 번진 글씨 줄: 읽을 수 없게 흐리게 */
 .lb-blur { display: grid; gap: 9px; padding: 6px 2px 0; filter: blur(2.5px); }
@@ -339,5 +352,6 @@ body.night #gb.folding:not(.flying) { background: rgba(96, 90, 116, .92); }
   .lb-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .lb-box { padding: 22px 14px 16px; }
   .lb-card { min-height: 110px; padding: 12px 10px 12px; }
-  .lb-text { font-size: 18px; }
+  .lb-text { font-size: 17px; }
+  .lb-paper-text { font-size: 22px; }
 }
