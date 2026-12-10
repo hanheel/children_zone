@@ -117,9 +117,12 @@ export function createLetterbox({ onOpen }: { onOpen?: () => void } = {}) {
   });
   find(root, '.lb-key-cancel', HTMLButtonElement).addEventListener('click', hideKey);
   keyPop.addEventListener('pointerdown', e => { if (e.target === keyPop) hideKey(); });
+  const openBtn = find(root, '.lb-key button[type="submit"]', HTMLButtonElement);
   const unlock = async (key: string, quiet = false) => {
-    keyMsg.textContent = quiet ? '' : '여는 중…';
+    keyMsg.textContent = '';
+    if (!quiet) { openBtn.disabled = true; openBtn.textContent = '여는 중…'; keyIn.disabled = true; }
     const res = await openSecrets(key);
+    openBtn.disabled = false; openBtn.textContent = '열기'; keyIn.disabled = false;
     if (Array.isArray(res)) {
       res.filter(l => l.secret).forEach(l => opened.set(l.id, l));
       try { localStorage.setItem(KEY, key); } catch { /* 저장이 막혀도 이번에는 열린다 */ }
@@ -129,9 +132,10 @@ export function createLetterbox({ onOpen }: { onOpen?: () => void } = {}) {
       return;
     }
     if (quiet) { try { localStorage.removeItem(KEY); } catch { /* 무시 */ } }
+    if (!quiet) keyIn.select();
     if (!quiet) keyMsg.textContent = res === 'locked' ? '잠시 뒤에 다시 해 주세요' : res === 'offline' ? '시트에 연결되어 있지 않아요' : '열쇠가 맞지 않아요';
   };
-  keyForm.addEventListener('submit', e => { e.preventDefault(); if (keyIn.value) void unlock(keyIn.value); keyIn.value = ''; });
+  keyForm.addEventListener('submit', e => { e.preventDefault(); if (keyIn.value && !openBtn.disabled) void unlock(keyIn.value); });
 
   const close = () => { open = false; root.classList.remove('on'); hideKey(); };
   find(root, '.lb-close', HTMLButtonElement).addEventListener('click', close);

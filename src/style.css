@@ -323,6 +323,8 @@ body.night #gb.folding:not(.flying) { background: rgba(96, 90, 116, .92); }
 .lb-key-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .lb-key-row button { padding: 9px 0; border: 2px solid #2c2420; border-radius: 10px; background: #fbf7ec; font: 17px 'Jua', sans-serif; color: #2c2420; cursor: pointer; }
 .lb-key-row button[type="submit"] { background: #ffe07a; }
+.lb-key-row button:disabled { opacity: .7; cursor: progress; }
+.lb-key input:disabled { opacity: .6; }
 /* 열쇠로 연 비밀 편지: 귀퉁이 하트 스티커만 남는다 */
 .lb-sticker.open { right: -8px; bottom: auto; top: -10px; width: 26px; height: 26px; font-size: 12px; }
 .lb-card.opened .lb-text { position: static; }

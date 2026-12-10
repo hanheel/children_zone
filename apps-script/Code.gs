@@ -4,7 +4,7 @@
 //
 // 시트 '방명록' 열: id | 시각 | 이름 | 남긴 말 | 색 | 작가에게만 | 숨김
 //  - 작가에게만 글은 목록 응답에서 이름·내용을 뺀다(작가는 시트에서 직접 읽는다)
-//  - 숨김 칸을 체크하면 그 글은 사이트에서 빠진다(나무 묶음도 그만큼 당겨진다)
+//  - 숨김 칸을 체크하면 그 글은 사이트에서 빠진다(1분 안에 반영. 나무 묶음도 그만큼 당겨진다)
 //  - 작가 열쇠: 프로젝트 설정 > 스크립트 속성에 ARTIST_KEY 를 넣어 두면, 사이트에서 그 열쇠를 넣었을 때만
 //    작가에게만 글의 이름·내용까지 돌려준다. 열쇠는 이 파일(공개 저장소)에 적지 않는다
 //    틀린 열쇠가 10분 안에 10번 넘게 들어오면 10분 동안 모두 막는다
@@ -43,12 +43,24 @@ function shape_(r) {
   };
 }
 
-function doGet() {
+// 시트 전체 줄. 매번 시트를 읽으면 느려서 1분 동안 캐시에 둔다(글이 들어오면 바로 지운다)
+function rows_() {
+  var cache = CacheService.getScriptCache();
+  var hit = cache.get('rows');
+  if (hit) return JSON.parse(hit);
   var sh = sheet_();
   var n = sh.getLastRow() - 1;
-  if (n < 1) return json_([]);
-  var rows = sh.getRange(2, 1, n, HEAD.length).getValues();
-  return json_(rows.filter(function (r) { return r[0] && r[6] !== true; }).map(shape_));
+  var rows = n < 1 ? [] : sh.getRange(2, 1, n, HEAD.length).getValues().filter(function (r) { return r[0] && r[6] !== true; })
+    .map(function (r) { return [String(r[0]), new Date(r[1]).getTime(), String(r[2]), String(r[3]), Number(r[4]) || 0, r[5] === true]; });
+  var text = JSON.stringify(rows);
+  if (text.length < 90000) cache.put('rows', text, 60);
+  return rows;
+}
+
+function doGet() {
+  return json_(rows_().map(function (r) {
+    return { id: r[0], at: r[1], name: r[5] ? '' : r[2], text: r[5] ? '' : r[3], color: r[4], secret: r[5] };
+  }));
 }
 
 // 열쇠가 맞으면 작가에게만 글까지 모두
@@ -61,12 +73,8 @@ function open_(key) {
     cache.put('fails', String(fails + 1), 600);
     return json_({ error: 'wrong key' });
   }
-  var sh = sheet_();
-  var n = sh.getLastRow() - 1;
-  if (n < 1) return json_({ letters: [] });
-  var rows = sh.getRange(2, 1, n, HEAD.length).getValues();
-  return json_({ letters: rows.filter(function (r) { return r[0] && r[6] !== true; }).map(function (r) {
-    return { id: String(r[0]), at: new Date(r[1]).getTime(), name: String(r[2]), text: String(r[3]), color: Number(r[4]) || 0, secret: r[5] === true };
+  return json_({ letters: rows_().map(function (r) {
+    return { id: r[0], at: r[1], name: r[2], text: r[3], color: r[4], secret: r[5] };
   }) });
 }
 
@@ -90,6 +98,7 @@ function doPost(e) {
     var last = sh.getLastRow();
     sh.getRange(last, 6, 1, 2).insertCheckboxes();
     if (secret) sh.getRange(last, 6).check();
+    CacheService.getScriptCache().remove('rows');
     return json_({ letter: shape_(row) });
   } finally {
     lock.releaseLock();
