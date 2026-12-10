@@ -53,6 +53,12 @@ interface Piece {
   cur: P2[];
 }
 
+// 이름을 비워 두면 쓰는 별명: '작은소리의 파랑새' 처럼 소리·풍경 하나와 작은 동물 하나
+const NICK_A = ['작은소리', '콧노래', '휘파람', '별빛', '달빛', '노을', '새벽녘', '바람결', '봄비', '첫눈', '꽃잎', '솜사탕', '모닥불', '여름밤', '기타줄', '무지개'];
+const NICK_B = ['파랑새', '다람쥐', '고슴도치', '아기곰', '토끼', '펭귄', '수달', '너구리', '참새', '고래', '여우', '오리', '강아지', '고양이', '햄스터', '부엉이'];
+const pick = <T,>(a: readonly T[]) => a[Math.floor(Math.random() * a.length)] ?? a[0];
+const nickname = () => `${pick(NICK_A)}의 ${pick(NICK_B)}`;
+
 const SEND = { open: '접어서 꽂기', secret: '접어서 작가에게 보내기' };
 
 export interface GuestbookOpts {
@@ -78,8 +84,8 @@ export function createGuestbook({ target, onFly, onLand, onOpen }: GuestbookOpts
       </div>
       <div class="gb-stage">
         <div class="gb-sheet">
-          <label class="gb-l" for="gb-name">이름</label>
-          <input id="gb-name" maxlength="${LIMIT.name}" placeholder="별명도 좋아요" enterkeyhint="next">
+          <label class="gb-l" for="gb-name">이름 <small>(안 적으면 이 별명으로)</small></label>
+          <input id="gb-name" maxlength="${LIMIT.name}" enterkeyhint="next">
           <label class="gb-l" for="gb-text">남길 말</label>
           <textarea id="gb-text" maxlength="${LIMIT.text}" placeholder="공연 잘 보고 갑니다!"></textarea>
           <span class="gb-count">0 / ${LIMIT.text}</span>
@@ -129,8 +135,8 @@ export function createGuestbook({ target, onFly, onLand, onOpen }: GuestbookOpts
   form.addEventListener('submit', async e => {
     e.preventDefault();
     if (busy) return;
-    const name = nameIn.value.trim(), text = textIn.value.trim();
-    if (!name) { err.textContent = '이름을 적어 주세요'; nameIn.focus(); return; }
+    // 이름은 골라 적는 것: 비워 두면 칸에 보이던 별명으로 보낸다
+    const name = nameIn.value.trim() || nameIn.placeholder, text = textIn.value.trim();
     if (!text) { err.textContent = '남길 말을 적어 주세요'; textIn.focus(); return; }
     err.textContent = '';
     busy = true;
@@ -159,6 +165,7 @@ export function createGuestbook({ target, onFly, onLand, onOpen }: GuestbookOpts
       root.classList.remove('folding', 'flying');
       sheet.style.visibility = '';
       nameIn.value = textIn.value = '';
+      nameIn.placeholder = nickname();
       secretIn.checked = false;
       count.textContent = `0 / ${LIMIT.text}`;
       paint();
@@ -346,6 +353,7 @@ export function createGuestbook({ target, onFly, onLand, onOpen }: GuestbookOpts
   return {
     /** 글쓰기 그루터기를 눌렀을 때 */
     open() {
+      if (!nameIn.value) nameIn.placeholder = nickname();
       if (open) return;
       open = true;
       onOpen?.();
