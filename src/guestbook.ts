@@ -58,6 +58,8 @@ const NICK_A = ['작은소리', '콧노래', '휘파람', '별빛', '달빛', '�
 const NICK_B = ['파랑새', '다람쥐', '고슴도치', '아기곰', '토끼', '펭귄', '수달', '너구리', '참새', '고래', '여우', '오리', '강아지', '고양이', '햄스터', '부엉이'];
 const pick = <T,>(a: readonly T[]) => a[Math.floor(Math.random() * a.length)] ?? a[0];
 const nickname = () => `${pick(NICK_A)}의 ${pick(NICK_B)}`;
+// 남길 말 칸에 흐리게 보이는 예시. 창을 열 때마다 하나 고른다
+const HINTS = ['어린이보호구역에게 전하고 싶은 말', '오늘 들은 노래 이야기를 들려주세요', '가장 좋아하는 노래와 그 이유', '다음 공연에 바라는 것', '노래가 곁에 있었던 순간'];
 
 const SEND = { open: '접어서 꽂기', secret: '접어서 작가에게 보내기' };
 
@@ -87,7 +89,7 @@ export function createGuestbook({ target, onFly, onLand, onOpen }: GuestbookOpts
           <label class="gb-l" for="gb-name">이름</label>
           <input id="gb-name" maxlength="${LIMIT.name}" enterkeyhint="next">
           <label class="gb-l" for="gb-text">남길 말</label>
-          <textarea id="gb-text" maxlength="${LIMIT.text}" placeholder="공연 잘 보고 갑니다!"></textarea>
+          <textarea id="gb-text" maxlength="${LIMIT.text}" ></textarea>
           <span class="gb-count">0 / ${LIMIT.text}</span>
           <span class="gb-seal" aria-hidden="true">♥</span>
         </div>
@@ -354,6 +356,7 @@ export function createGuestbook({ target, onFly, onLand, onOpen }: GuestbookOpts
     /** 글쓰기 그루터기를 눌렀을 때 */
     open() {
       if (!nameIn.value) nameIn.placeholder = nickname();
+      if (!textIn.value) textIn.placeholder = pick(HINTS) ?? '';
       if (open) return;
       open = true;
       onOpen?.();
