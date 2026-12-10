@@ -31,9 +31,9 @@ export function createLetterbox({ onOpen }: { onOpen?: () => void } = {}) {
       </article>
     </div>
     <div class="lb-keypop" hidden>
-      <form class="lb-key" autocomplete="off" role="dialog" aria-label="작가 열쇠로 비밀 편지 열기">
+      <form class="lb-key" autocomplete="off" role="dialog" aria-label="가수 열쇠로 비밀 편지 열기">
         <p class="lb-key-t">비밀 편지 열기</p>
-        <input type="password" id="lb-key" placeholder="작가 열쇠" aria-label="작가 열쇠" autocomplete="off">
+        <input type="password" id="lb-key" placeholder="가수 열쇠" aria-label="가수 열쇠" autocomplete="off">
         <span class="lb-key-msg" aria-live="polite"></span>
         <div class="lb-key-row"><button type="button" class="lb-key-cancel">닫기</button><button type="submit">열기</button></div>
       </form>
@@ -65,7 +65,7 @@ export function createLetterbox({ onOpen }: { onOpen?: () => void } = {}) {
     body.textContent = l.text;
     const tag = document.createElement('span');
     tag.className = 'lb-sticker open';
-    tag.setAttribute('aria-label', '작가에게만 보낸 편지');
+    tag.setAttribute('aria-label', '가수에게만 보낸 편지');
     tag.textContent = '♥';
     li.append(head, body, tag);
     return li;
@@ -91,7 +91,7 @@ export function createLetterbox({ onOpen }: { onOpen?: () => void } = {}) {
       const date = document.createElement('small');
       date.textContent = dateOf(l.at);
       head.append(b, date);
-      if (l.secret) li.setAttribute('aria-label', '작가에게만 보낸 편지');
+      if (l.secret) li.setAttribute('aria-label', '가수에게만 보낸 편지');
       const body = document.createElement(l.secret ? 'div' : 'p');
       body.className = 'lb-text';
       if (l.secret) body.innerHTML = SEALED;

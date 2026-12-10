@@ -61,7 +61,7 @@ const nickname = () => `${pick(NICK_A)}의 ${pick(NICK_B)}`;
 // 남길 말 칸에 흐리게 보이는 예시. 창을 열 때마다 하나 고른다
 const HINTS = ['어린이보호구역에게 전하고 싶은 말', '오늘 들은 노래 이야기를 들려주세요', '가장 좋아하는 노래와 그 이유', '다음 공연에 바라는 것', '노래가 곁에 있었던 순간'];
 
-const SEND = { open: '접어서 꽂기', secret: '접어서 작가에게 보내기' };
+const SEND = { open: '접어서 꽂기', secret: '접어서 가수에게 보내기' };
 
 export interface GuestbookOpts {
   /** 접힌 꽃이 날아갈 화면 좌표와 크기(px). 날아가는 동안 매 프레임 묻는다 */
@@ -96,7 +96,7 @@ export function createGuestbook({ target, onFly, onLand, onOpen }: GuestbookOpts
         <div class="gb-rig" hidden></div>
       </div>
       <div class="gb-controls">
-        <label class="gb-secret"><input type="checkbox" id="gb-secret">작가에게만 보내기</label>
+        <label class="gb-secret"><input type="checkbox" id="gb-secret">가수에게만 보내기</label>
         <button class="gb-send" type="submit">${SEND.open}</button>
         <p class="gb-err" aria-live="polite"></p>
       </div>

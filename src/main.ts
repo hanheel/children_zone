@@ -93,7 +93,7 @@ const guestbook = createGuestbook({
     garden.bloom(f);
     setTimeout(() => bubble.letter(f.head, 0.75, {
       title: letter.secret ? '비밀 편지' : letter.name, date: dateOf(letter.at),
-      text: letter.secret ? '작가만 열어 볼 수 있게 봉오리로 접어 두었어요.' : letter.text, secret: letter.secret,
+      text: letter.secret ? '가수만 열어 볼 수 있게 봉오리로 접어 두었어요.' : letter.text, secret: letter.secret,
     }), 650);
   },
 });
