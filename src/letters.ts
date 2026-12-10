@@ -32,6 +32,17 @@ export const PAPER = [
 
 export const LIMIT = { name: 12, text: 80 };
 
+/** 코드에 고정해 둔 첫 편지. 시트와 상관없이 늘 꽃밭 가운데에 피어 있고, 우편함 맨 앞에 있다. 75통 묶음에도 세지 않는다 */
+export const PINNED: Letter = {
+  id: 'pinned:0',
+  at: Date.UTC(2026, 11, 10, 2, 48),   // 2026.12.10 11:48 (한국 시각)
+  color: 0,
+  secret: false,
+  name: '0번째 팬',
+  text: '청춘을 바쳐 노래하는 어린이보호구역에게. 그 노래 덕분에 우리의 계절이 조금 더 반짝였어요. 오래오래 곁에서 함께 부를게요.',
+};
+export const isPinned = (l: Letter) => l.id.startsWith('pinned:');
+
 const KEY = 'clay-camp:letters';          // 로컬 저장(시트가 없을 때)
 const CACHE = 'clay-camp:letters-cache';   // 시트에서 마지막으로 읽은 목록(시트를 못 읽을 때 대신 쓴다)
 

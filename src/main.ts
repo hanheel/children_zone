@@ -5,7 +5,7 @@ import { buildWorld } from './world.js';
 import { buildGarden } from './garden.js';
 import { createGuestbook } from './guestbook.js';
 import { createLetterbox } from './letterbox.js';
-import { listLetters, splitBatches } from './letters.js';
+import { listLetters, splitBatches, PINNED, isPinned } from './letters.js';
 import type { Letter } from './letters.js';
 import { buildGrove, treeName, treeRange } from './grove.js';
 import { buildSpots, setupHover } from './spots.js';
@@ -101,13 +101,14 @@ const letterbox = createLetterbox({ onOpen: () => { girl.release(); bubble.close
 garden.deskSpot.onClick = () => guestbook.open();
 // 우편함은 지금 꽃밭의 편지를, 나무는 그 나무가 된 편지를 모아 보여 준다
 let letters: Letter[] = [];
-garden.mailboxSpot.onClick = () => letterbox.open(splitBatches(letters).field);
-garden.mailboxSpot.label = () => `우편함 ${garden.count()}통`;
+garden.mailboxSpot.onClick = () => letterbox.open([PINNED, ...splitBatches(letters).field]);
+garden.mailboxSpot.label = () => `우편함 ${garden.count() + 1}통`;
+garden.pin(PINNED);
 grove.onPick((batch, i) => letterbox.open(batch, `${treeName(i)} · ${treeRange(batch)}`));
 spots.push(garden.deskSpot, garden.mailboxSpot);
 const groveSpots = grove.spots;
 const loadLetters = () => listLetters().then(all => {
-  letters = all;
+  letters = all.filter(l => !isPinned(l));
   const { trees, field } = splitBatches(all);
   garden.setLetters(field);
   grove.setTrees(trees);

@@ -1,4 +1,4 @@
-import { PAPER, openSecrets } from './letters.js';
+import { PAPER, openSecrets, isPinned } from './letters.js';
 import type { Letter } from './letters.js';
 import { $ as find } from './dom.js';
 import { track } from './analytics.js';
@@ -152,7 +152,7 @@ export function createLetterbox({ onOpen }: { onOpen?: () => void } = {}) {
     /** 최근 글이 앞에 오도록 뒤집어 보여 준다 */
     open(all: Letter[], heading = '우편함') {
       title.textContent = heading;
-      letters = [...all].sort((a, b) => b.at - a.at);
+      letters = [...all].sort((a, b) => Number(isPinned(b)) - Number(isPinned(a)) || b.at - a.at);   // 고정 편지가 맨 앞
       page = 0;
       render();
       open = true;

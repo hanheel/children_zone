@@ -191,6 +191,14 @@ export function buildGarden(world: THREE.Object3D, A: Assets) {
       flowers.slice().forEach(remove);
       list.slice(0, slots.length).forEach(l => plant(l));
     },
+    /** 고정 편지: 우편함 바로 앞 잔디에 따로 핀다. 꽃밭을 비울 때도 남는다 */
+    pin(letter: Letter) {
+      const { root: fr } = paperFlower(letter.color, letter.secret);
+      fr.position.set(0.35, SOIL_Y + 0.03, 0.78);
+      fr.rotation.y = FACE;
+      fr.scale.setScalar(0.56);
+      root.add(fr);
+    },
     /** 꽃밭이 가득 차 나무로 옮겨 갈 때: 바깥 줄부터 꽃이 쏙쏙 들어가며 비워진다 */
     clear() { clearing = 0; },
     plant,
