@@ -3,7 +3,7 @@ import bpy, bmesh, math, os, sys
 from mathutils import Vector, Matrix, Euler, noise
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MODELS = os.path.join(ROOT, 'models')
+MODELS = os.path.join(ROOT, 'public', 'models')
 RENDERS = os.path.join(ROOT, 'renders')
 
 PAL = {

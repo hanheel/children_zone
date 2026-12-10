@@ -124,15 +124,20 @@ interface HoverOpts {
   tip: HTMLElement;
   walker?: { pos: THREE.Vector2 };
   onMiss?: () => void;
+  /** 화면을 덮는 창이 열려 있으면 Enter 로 열지 않는다 */
+  blocked?: () => boolean;
 }
 
-export function setupHover({ renderer, camera, spots, tip, walker, onMiss }: HoverOpts) {
+export function setupHover({ renderer, camera, spots, tip, walker, onMiss, blocked }: HoverOpts) {
   const ray = new THREE.Raycaster();
   const mouse = new THREE.Vector2(9, 9);
   const v = new THREE.Vector3();
   let active: Spot | null = null, near: Spot | null = null;
   // 캐릭터가 다가간 대상은 Enter로 연다
-  addEventListener('keydown', e => { if (e.code === 'Enter' && !e.repeat && near) near.onClick(); });
+  addEventListener('keydown', e => {
+    if (e.code !== 'Enter' || e.repeat || e.isComposing || e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLButtonElement) return;
+    if (!blocked?.()) near?.onClick();
+  });
   const el = renderer.domElement;
   const setMouse = (e: PointerEvent) => mouse.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   const pick = (): Spot | null => {
@@ -168,7 +173,11 @@ export function setupHover({ renderer, camera, spots, tip, walker, onMiss }: Hov
   return (dt: number, t: number) => {
     active = pick();
     // 캐릭터가 다가가도 반응한다
-    near = walker ? spots.find(s => s.pos && s.pos.distanceTo(walker.pos) < 3.3) ?? null : null;
+    near = null;
+    if (walker) {
+      let best = 3.3;
+      for (const s of spots) { const d = s.pos?.distanceTo(walker.pos) ?? Infinity; if (d < best) { best = d; near = s; } }
+    }
     spots.forEach(s => s.update?.(t, dt, s === active || s === near));
     el.style.cursor = active ? 'pointer' : 'grab';
     shown = active ?? near;                    // 마우스가 우선, 없으면 캐릭터가 다가간 대상

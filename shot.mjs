@@ -21,7 +21,7 @@ await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-sch
 await send('Page.navigate', { url: process.env.URL ?? 'http://localhost:8377/index.html' });
 for (let i = 0; i < 40; i++) { await sleep(500); const r = await send('Runtime.evaluate', { expression: '!!window.__camp' }); if (r.result.value) break; }
 if (js) await send('Runtime.evaluate', { expression: js });
-await sleep(3500);
+await sleep(Number(process.env.WAIT ?? 3500));
 const { data } = await send('Page.captureScreenshot', { format: 'png' });
 (await import('node:fs')).writeFileSync(out, Buffer.from(data, 'base64'));
 console.log('saved', out, logs.length ? '\nERRORS:\n' + logs.join('\n') : '');

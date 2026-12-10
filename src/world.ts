@@ -3,6 +3,7 @@ import { take, glow, clay, named } from './assets.js';
 import { groundGlow } from './groundGlow.js';
 import type { Assets } from './assets.js';
 import type { Obstacle, Seat } from './types.js';
+import { nearBridge } from './garden.js';
 
 const put = <T extends THREE.Object3D>(parent: THREE.Object3D, obj: T, x: number, z: number, ry = 0, s = 1, y = 0): T => {
   obj.position.set(x, y, z);
@@ -114,7 +115,8 @@ export function buildWorld(world: THREE.Object3D, A: Assets) {
     ['tuftA', -5.2, 9.8, 1.2], ['tuftB', 8.2, 5.4, 1.2], ['tuftA', -9.0, 2.6, 1.2], ['tuftB', 10.4, -2.4, 1.2], ['tuftA', 6.0, 10.8, 1.2],
     ['tuftB', -7.4, -3.0, 1.2], ['tuftA', 0.4, 12.6, 1.2], ['tuftB', -11.0, 8.2, 1.2], ['tuftA', 5.4, -8.4, 1.2], ['tuftB', -1.6, -9.2, 1.2],
   ];
-  small.forEach(([n, x, z, s], i) => put(world, N(n), x, z, i * 2.3, s));
+  // 흔들다리 들머리는 비워 둔다
+  small.forEach(([n, x, z, s], i) => { if (!nearBridge(x, z)) put(world, N(n), x, z, i * 2.3, s); });
 
   // 걸어다닐 때 부딪히는 자리
   // 밤에 앞줄 그루터기가 묻히지 않게 앞쪽 위에서 약하게 비춘다(그림자 없음)

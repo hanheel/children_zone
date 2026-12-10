@@ -2,6 +2,12 @@ import * as THREE from 'three';
 import { createStage } from './stage.js';
 import { loadAssets } from './assets.js';
 import { buildWorld } from './world.js';
+import { buildGarden } from './garden.js';
+import { createGuestbook } from './guestbook.js';
+import { createLetterbox } from './letterbox.js';
+import { listLetters, splitBatches } from './letters.js';
+import type { Letter } from './letters.js';
+import { buildGrove, treeName, treeRange } from './grove.js';
 import { buildSpots, setupHover } from './spots.js';
 import { setupDayNight } from './dayNight.js';
 import { NOTICE } from './config.js';
@@ -15,7 +21,7 @@ import { SHEET_CSV_URL } from './config.js';
 import { $ } from './dom.js';
 import { track } from './analytics.js';
 
-const { renderer, scene, camera, controls, lights } = createStage();
+const { renderer, scene, camera, controls, lights, frame } = createStage();
 const A = await loadAssets();
 
 // 섬 전체를 한 그룹에 담아 둥둥 띄운다
@@ -23,9 +29,16 @@ const world = new THREE.Group();
 scene.add(world);
 const camp = buildWorld(world, A);
 const spots = buildSpots(world, A);
+const garden = buildGarden(world, A);
+const grove = buildGrove(world, A);
 const flag = await createFlag(world, { x: -4.7, z: 2.2, ry: 0.3, lean: -0.2 });   // 빈 의자 옆
 camp.obstacles.push({ x: -4.7, z: 2.2, r: 0.5 });
-const girl = createGirl(world, A.girl, { camera, seats: camp.seats, obstacles: [...camp.obstacles, ...spots.flatMap(s => (s.pos ? [{ x: s.pos.x, z: s.pos.y, r: 1.85 }] : []))] });
+const girl = createGirl(world, A.girl, {
+  camera, seats: camp.seats,
+  obstacles: [...camp.obstacles, ...garden.obstacles, ...spots.flatMap(s => (s.pos ? [{ x: s.pos.x, z: s.pos.y, r: 1.85 }] : []))],
+  walkable: (x, z) => garden.walkable(x, z) || grove.walkable(x, z),
+  ground: (x, z) => grove.ground(x, z) ?? garden.ground(x, z),
+});
 const dayNight = setupDayNight({ scene, renderer, lights, mobile: A.mobile });
 
 spots.push({
@@ -52,9 +65,57 @@ if (matchMedia('(pointer: coarse)').matches) {
   createJoystick((x, y) => girl.setStick(x, y));
 }
 bubble.addHint(girl.head, 1.65);
+// 꽃밭 섬: 글쓰기 그루터기를 누르면 글쓰기, 우편함을 누르면 모아 보기. 꽃은 장식이라 반응하지 않는다
+const dateOf = (at: number) => { const d = new Date(at); return `${d.getMonth() + 1}.${d.getDate()}`; };
+const pending = new Map<string, NonNullable<ReturnType<typeof garden.plant>>>();
+const head = new THREE.Vector3();
+const guestbook = createGuestbook({
+  onOpen: () => { girl.release(); bubble.close(); },
+  onFly: letter => { const f = garden.plant(letter, true); if (f) pending.set(letter.id, f); },
+  target: letter => {
+    const f = pending.get(letter.id);
+    if (!f) return null;
+    garden.headAt(f, head).project(camera);
+    return { x: (head.x * 0.5 + 0.5) * innerWidth, y: (-head.y * 0.5 + 0.5) * innerHeight, size: 34 };
+  },
+  onLand: letter => {
+    const f = pending.get(letter.id);
+    pending.delete(letter.id);
+    letters.push(letter);
+    const { trees } = splitBatches(letters);
+    // 이 글로 꽃밭이 가득 찼으면: 잠깐 보여 준 뒤 꽃밭을 비우고, 그 꽃들로 나무 섬에 나무 한 그루가 자란다
+    if (trees.length > grove.count) {
+      const batch = trees[trees.length - 1] ?? [];
+      setTimeout(() => { bubble.close(); garden.clear(); }, 2600);
+      setTimeout(() => grove.addTree(batch), 4200);
+    }
+    if (!f) return;
+    garden.bloom(f);
+    setTimeout(() => bubble.letter(f.head, 0.75, {
+      title: letter.secret ? '비밀 편지' : letter.name, date: dateOf(letter.at),
+      text: letter.secret ? '작가만 열어 볼 수 있게 봉오리로 접어 두었어요.' : letter.text, secret: letter.secret,
+    }), 650);
+  },
+});
+const letterbox = createLetterbox({ onOpen: () => { girl.release(); bubble.close(); } });
+garden.deskSpot.onClick = () => guestbook.open();
+// 우편함은 지금 꽃밭의 편지를, 나무는 그 나무가 된 편지를 모아 보여 준다
+let letters: Letter[] = [];
+garden.mailboxSpot.onClick = () => letterbox.open(splitBatches(letters).field);
+garden.mailboxSpot.label = () => `우편함 ${garden.count()}통`;
+grove.onPick((batch, i) => letterbox.open(batch, `${treeName(i)} · ${treeRange(batch)}`));
+spots.push(garden.deskSpot, garden.mailboxSpot);
+const groveSpots = grove.spots;
+const loadLetters = () => listLetters().then(all => {
+  letters = all;
+  const { trees, field } = splitBatches(all);
+  garden.setLetters(field);
+  grove.setTrees(trees);
+});
+loadLetters();
 $(document, '#toggle', HTMLButtonElement).addEventListener('click', () => dayNight.toggle());
 $(document, '#github', HTMLAnchorElement).addEventListener('click', () => track('outbound_click', { target: 'GitHub', place: 'corner' }));
-const updateHover = setupHover({ renderer, camera, spots, tip: $(document, '#tip', HTMLElement), walker: girl, onMiss: () => { bubble.close(); notice.close(); } });
+const updateHover = setupHover({ renderer, camera, spots, tip: $(document, '#tip', HTMLElement), walker: girl, onMiss: () => { bubble.close(); notice.close(); }, blocked: () => calendar.isOpen || guestbook.isOpen || letterbox.isOpen });
 $(document, '#loading', HTMLElement).classList.add('done');
 
 const clock = new THREE.Clock();
@@ -65,7 +126,7 @@ addEventListener('resize', () => { stale = true; });
 addEventListener('orientationchange', () => setTimeout(() => { stale = true; }, 400));
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05);
-  if (calendar.isOpen && !stale) return;
+  if ((calendar.isOpen || guestbook.covering || letterbox.isOpen) && !stale) return;
   stale = false;
   t += dt;   // 쉬는 동안 시간이 흐르지 않아야 다시 그릴 때 섬이 튀지 않는다
   world.position.y = Math.sin(t * 0.7) * 0.3;
@@ -77,9 +138,13 @@ renderer.setAnimationLoop(() => {
   camp.update(t, dayNight.night);
   girl.update(dt, t, dayNight.night);
   flag.update(t);
+  garden.update(t, dt, girl.pos, dayNight.night);
+  grove.update(t, dt, girl.pos);
+  for (const sp of groveSpots) if (!spots.includes(sp)) spots.push(sp);
+  frame(grove.presence);
   updateHover(dt, t);
   bubble.update();
   renderer.render(scene, camera);
 });
 // 화면 확인 스크립트(shot.mjs 등)가 장면을 조작할 때 쓰는 손잡이
-Object.assign(window, { __camp: { dayNight, camera, controls, spots, girl, bubble, camp, renderer, scene, calendar } });
+Object.assign(window, { __camp: { dayNight, camera, controls, spots, girl, bubble, camp, renderer, scene, calendar, garden, grove, guestbook, letterbox, loadLetters } });

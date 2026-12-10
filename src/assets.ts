@@ -3,7 +3,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { ctx2d } from './dom.js';
 
-const FILES = ['island', 'camper', 'nature', 'campfire', 'gear', 'mobile', 'stump_film', 'stump_calendar', 'stump_camera', 'boy', 'girl', 'flower'] as const;
+const FILES = ['island', 'camper', 'nature', 'campfire', 'gear', 'mobile', 'stump_film', 'stump_calendar', 'stump_camera', 'boy', 'girl', 'flower', 'mailbox', 'desk', 'grove'] as const;
 export type AssetName = typeof FILES[number];
 export type Assets = Record<AssetName, THREE.Group>;
 

@@ -14,6 +14,11 @@ export const SHEET_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}
 // 시트를 한 번도 읽지 못했을 때만 쓰는 값. 평소에는 시트 내용이 이 값을 대신한다
 export const SHOWS: Show[] = [];
 
+// 방명록 저장소: 구글 시트에 붙인 Apps Script 웹 앱 주소(apps-script/Code.gs). 비어 있으면 이 브라우저에만 저장한다
+export const GUESTBOOK_URL = '';
+// 꽃밭에 꽃이 몇 송이 들어가면 가득 찬 것으로 보고 나무로 옮기는지. 꽃밭 자리 수(garden.ts)와 Apps Script 의 CAPACITY 와 같아야 한다
+export const GARDEN_CAPACITY = 75;
+
 // 지붕 위 해바라기 인형을 눌렀을 때 뜨는 말풍선 문구
 export const NOTICE = '12/21 정오 인형 발매';
 
