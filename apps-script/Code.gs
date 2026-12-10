@@ -21,7 +21,7 @@ function sheet_() {
     sh.appendRow(HEAD);
     sh.setFrozenRows(1);
     sh.getRange(1, 1, 1, HEAD.length).setFontWeight('bold');
-    sh.getRange('F2:G').insertCheckboxes();
+    // 체크박스는 글이 들어올 때 그 줄에만 넣는다(열 전체에 깔면 빈 줄로 쳐서 새 글이 1000번째 줄 뒤에 쌓인다)
   }
   return sh;
 }
