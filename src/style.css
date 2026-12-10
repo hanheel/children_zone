@@ -295,7 +295,7 @@ body.night #gb.folding:not(.flying) { background: rgba(96, 90, 116, .92); }
 .lb-close { position: absolute; right: 10px; top: 10px; width: 44px; height: 44px; border: 0; background: none; color: #2c2420; font: 34px/1 'Gaegu', sans-serif; cursor: pointer; border-radius: 50%; }
 .lb-close:hover { background: rgba(0, 0, 0, .06); }
 .lb-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.lb-card { position: relative; min-height: 132px; padding: 14px 14px 16px; border-radius: 3px; background-color: var(--pc); box-shadow: 0 2px 0 rgba(0, 0, 0, .08), 3px 6px 12px rgba(0, 0, 0, .12); transform: rotate(var(--tilt)); }
+.lb-card { position: relative; aspect-ratio: 1; overflow: hidden; display: flex; flex-direction: column; min-height: 0; padding: 14px 14px 16px; border-radius: 3px; background-color: var(--pc); box-shadow: 0 2px 0 rgba(0, 0, 0, .08), 3px 6px 12px rgba(0, 0, 0, .12); transform: rotate(var(--tilt)); }
 .lb-card::after { content: ''; position: absolute; left: 50%; top: -9px; width: 54px; height: 18px; margin-left: -27px; background: rgba(255, 255, 255, .6); transform: rotate(-3deg); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
 .lb-who { margin: 0 0 6px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px; }
 .lb-card.secret .lb-who b { white-space: nowrap; }
@@ -351,7 +351,7 @@ body.night #gb.folding:not(.flying) { background: rgba(96, 90, 116, .92); }
 @media (max-width: 640px) {
   .lb-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .lb-box { padding: 22px 14px 16px; }
-  .lb-card { min-height: 110px; padding: 12px 10px 12px; }
+  .lb-card { padding: 12px 10px 12px; }
   .lb-text { font-size: 17px; }
   .lb-paper-text { font-size: 22px; }
 }
