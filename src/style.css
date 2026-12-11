@@ -339,7 +339,7 @@ body.night #gb.folding:not(.flying) { background: rgba(96, 90, 116, .92); }
 .lb-key-row button:disabled { opacity: .7; cursor: progress; }
 .lb-key input:disabled { opacity: .6; }
 /* 열쇠로 연 비밀 편지: 귀퉁이 하트 스티커만 남는다 */
-.lb-sticker.open { right: -8px; bottom: auto; top: -10px; width: 26px; height: 26px; font-size: 12px; }
+.lb-sticker.open { right: 10px; bottom: 10px; top: auto; width: 26px; height: 26px; font-size: 12px; }   /* 카드가 넘침을 자르므로 안쪽 아래 귀퉁이에 */
 .lb-card.opened .lb-text { position: static; }
 .lb-empty { margin: 30px 0; text-align: center; font-size: 22px; color: #8a7b72; }
 .lb-pages { display: flex; justify-content: center; align-items: center; gap: 18px; margin-top: 18px; font: 700 20px 'Gaegu', sans-serif; color: #2c2420; font-variant-numeric: tabular-nums; }
